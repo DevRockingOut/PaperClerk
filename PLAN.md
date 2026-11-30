@@ -1,0 +1,265 @@
+# PaperClerk — Implementation Plan
+
+The build takes about 5 hours 15 minutes in seven phases, ordered so the project is demoable at every stage. The important parts come first, so if time runs out you cut from the end.
+
+## What PaperClerk is
+
+PaperClerk turns messy business documents (PDFs, emails, scans) into verified, structured data. It is for teams that retype invoices, orders or forms by hand, and it is built as a reusable portfolio project for AI developer roles and freelance work. The guiding principle: **AI reads, code checks, people handle the exceptions.**
+
+The pipeline has six steps:
+
+1. **Ingest:** a PDF, email or image is uploaded.
+2. **Extract:** Claude fills the use case's schema and cites the source line for every field.
+3. **Verify:** code checks math, tax rates, formats, required fields and citations.
+4. **Route:** a confidence score computed by code decides between auto-approve and human review.
+5. **Review:** a person fixes only the doubtful documents.
+6. **Export:** approved data goes out by CSV (webhooks later).
+
+Each use case (invoice, purchase order; each works on French and English documents) is one config file: a schema, business rules and an auto-approve threshold. Adding a use case means adding a file, with no code changes.
+
+The web app has four pages: **Inbox** (upload and status), **Review** (document beside the extracted fields), **Use cases** (one card per config) and **Quality** (eval results). An eval command measures accuracy, cost and speed on labeled documents, so model and prompt changes are judged with numbers.
+
+## Key decisions
+
+- **Monorepo with pnpm workspaces:** `apps/api` (NestJS), `apps/web` (React + Vite), `packages/core` (pure TypeScript, no framework). All the logic that matters lives in `core`, so it's easy to test and to reuse.
+- **Code computes the confidence score, not the model.** A model's self-rated confidence isn't reliable. The score starts at 1.0 and loses points for failed checks, missing fields, citations that don't match, and retries.
+- **Documents become numbered lines of text before extraction.** The model cites line numbers, code confirms the value really appears on that line, and the Review page shows those same numbered lines. That avoids building a PDF viewer in v1.
+- **A fake AI provider for tests and demos.** It returns saved answers, so tests run without an API key and the demo works offline.
+- **Synthetic invoices for the eval dataset.** A script generates 20 PDFs from JSON, so the correct answers come for free. Vary the layouts and languages, and add 2–3 real public sample invoices so the results stay honest.
+
+## Implementation spec
+
+These rules are fixed for v1. Change them only after eval results justify it.
+
+### Confidence score
+
+Code computes the score. Start at **1.00**, subtract the penalties below, and keep the result between 0 and 1, rounded to 2 decimals. A missing optional field costs nothing.
+
+| Problem | Penalty |
+| --- | --- |
+| A warning-level rule fails | −0.10 each |
+| A citation doesn't match its line, or is missing for a field that has a value | −0.25 each |
+| Extraction needed a retry | −0.10 |
+
+**Rule levels**
+
+- **Error:** the data is definitely wrong. Examples: totals don't add up, the tax rate is wrong, a required field is missing.
+- **Warning:** something looks suspicious but isn't proven wrong. Examples: the invoice date is in the future or more than a year old, the due date is before the invoice date, the total is far above what that vendor usually charges, or a field marked `warnIfMissing` is empty.
+
+Use cases set `warnIfMissing` on optional fields that are usually present, such as a client's PO number.
+
+**Routing**
+
+- **`failed`:** any error-level rule fails, or the output still doesn't match the schema after the retry. These documents still go to the review queue, marked red.
+- **`auto_approved`:** the score is at least the use case's threshold (default 0.90) and there are no citation problems.
+- **`needs_review`:** everything else.
+
+The penalty values are starting points. Adjust them using the auto-approve precision number from the evals.
+
+### Citations
+
+- The extracted text is split into lines: trailing spaces trimmed, blank lines dropped, numbering starts at **1**. These lines are stored on the document, and the Review page shows the same ones, so the numbers always match.
+- Each field is returned as `{ value, lines: number[] }`. A field can cite 1 to 3 lines. A field with no value (`null`) cites no lines (`[]`). Each line item cites its own lines.
+- How a citation is checked, by field type:
+  - **Text:** ignore case, accents and extra spaces, then check that the value appears within the cited lines.
+  - **Numbers:** read every number on the cited lines, in either format (`1 250,00 $` or `$1,250.00`). One must equal the value within ±0.01.
+  - **Dates:** read dates written as `2026-11-12`, `12/11/2026`, `12 novembre 2026` or `Nov 12, 2026`. If a date could be day/month or month/day, accept either reading.
+
+### Eval matching
+
+- Fields are matched with the same normalization as citations. Numbers must be within ±0.01, and dates must be the same calendar date.
+- `null` expected and `null` returned counts as correct. If only one of them is `null`, it's wrong.
+- `lineItems` is correct only if the count is the same and every item matches, in order.
+- Numbers reported:
+  - Accuracy for each field, and across all fields combined
+  - Percentage of documents where every field is correct
+  - Auto-approve rate
+  - **Auto-approve precision:** of the documents that would be auto-approved, the share where every field is correct. Target: at least 98%.
+  - Cost per document
+  - Median (p50) and 95th-percentile (p95) processing time
+- Cost = tokens × prices from `config/pricing.json`, filled in from Anthropic's pricing page, never hard-coded.
+
+### Synthetic invoices
+
+- **Generator:** `pdfkit`, with a fixed random seed so every run produces the same documents.
+- **Variety:** 3 layouts (classic table, compact receipt, two columns) × FR/EN, made-up vendors, 1 to 6 line items.
+- **Taxes:** Quebec rates (GST 5%, QST 9.975%). Other provinces come later.
+- **Deliberate errors:** 2 invoices have a wrong total. Their answer files include `expectedRoute: "failed"`.
+- **Real samples:** 2–3 public sample invoices in `evals/real/`, labeled by hand.
+
+### Extraction prompt
+
+- Return numbers as numbers and dates in ISO format.
+- Use `null` when a field isn't in the document. Never guess.
+- Cite the source lines for every field.
+- Store a `PROMPT_VERSION` constant on every extraction and every eval run.
+
+### API shapes
+
+```ts
+Document = { id, filename, mimeType, useCase,
+  status: "processing" | "auto_approved" | "needs_review" | "failed" | "approved" | "rejected",
+  confidence: number | null, createdAt }
+
+GET /documents/:id → {
+  document, lines: string[],
+  extraction: {
+    fields: Record<string, { value, lines: number[] }>,
+    checks: { id, severity, pass, detail }[],
+    confidence, route, model, promptVersion,
+    usage: { inputTokens, outputTokens, costUsd }, latencyMs, attempts
+  } | null,
+  review: { action, fields, createdAt } | null
+}
+
+POST /documents/:id/review  { action: "approve" | "reject", fields?: Record<string, value> }
+// Corrected fields are run through the checks again before saving.
+
+Errors → { error: { code, message } }
+```
+
+## File structure
+
+All the logic lives in `packages/core`. The API and the scripts only call it, and the web app only calls the API. Use cases sit in their own folder so adding one never touches the code.
+
+```
+paperclerk/
+├─ apps/
+│  ├─ api/                        # NestJS: thin layer over core
+│  │  ├─ prisma/schema.prisma
+│  │  ├─ src/
+│  │  │  ├─ documents/            # upload, list, detail, background processing
+│  │  │  ├─ reviews/
+│  │  │  ├─ use-cases/
+│  │  │  ├─ evals/
+│  │  │  ├─ export/               # CSV
+│  │  │  └─ prisma/               # PrismaService
+│  │  └─ test/                    # end-to-end tests with FakeProvider
+│  └─ web/                        # Vite + React
+│     └─ src/
+│        ├─ pages/                # Inbox, Review, UseCases, Quality
+│        ├─ components/
+│        └─ api/                  # typed client + TanStack Query hooks
+├─ packages/
+│  └─ core/                       # pure TypeScript, no NestJS or React
+│     ├─ src/
+│     │  ├─ use-case.ts           # defineUseCase
+│     │  ├─ rules/                # engine + sumEquals, taxRate, required, validDate
+│     │  ├─ normalize/            # numbers, text, dates (FR/EN)
+│     │  ├─ document/             # PDF / txt / eml → numbered lines
+│     │  ├─ llm/                  # LlmProvider, AnthropicProvider, FakeProvider, prompt
+│     │  ├─ citations.ts
+│     │  ├─ scoring.ts
+│     │  ├─ extract.ts            # extract → validate → retry → verify → score
+│     │  └─ eval/                 # comparer + metrics
+│     └─ test/
+├─ usecases/                      # its own workspace package
+│  ├─ invoice.ts
+│  └─ purchase-order.ts           # handles French bons de commande too
+├─ evals/
+│  ├─ invoice/                    # 001.pdf + 001.expected.json …
+│  ├─ real/
+│  └─ results/                    # saved eval runs (commit the latest for the README)
+├─ scripts/                       # generate-invoices.ts, extract.ts, eval.ts
+├─ config/pricing.json
+├─ docker-compose.yml
+├─ .env.example
+├─ CLAUDE.md
+├─ PLAN.md
+├─ README.md
+└─ README.fr.md
+```
+
+## Phase 0: Setup (15 min)
+
+- [ ] pnpm monorepo, TypeScript strict mode, ESLint + Prettier, Vitest
+- [ ] `docker-compose.yml` with Postgres, plus `.env.example`
+- [ ] GitHub Actions: lint, type checks and tests on every push
+
+**Done when:** `pnpm test` and `docker compose up db` both work.
+
+## Phase 1: Core library (1h)
+
+All in `packages/core`.
+
+- [ ] `defineUseCase({ name, schema, rules, autoApproveAbove })`
+- [ ] Rules engine: each rule is `{ id, severity: "error" | "warning", check(data) → { pass, detail } }`
+- [ ] Rule helpers: `sumEquals`, `taxRate` (with a ±0.01 tolerance), `required`, `validDate`
+- [ ] Number normalization that handles French formats (`1 250,00 $` → `1250.00`)
+- [ ] Citation check: does the extracted value appear on the line it cites?
+- [ ] Scoring: confidence from 0 to 1 plus a route (`auto_approved | needs_review | failed`). Any failed error-level rule means `failed`.
+- [ ] `usecases/invoice.ts` and `usecases/purchase-order.ts`
+
+**Done when:** unit tests cover the totals, the tax math, a fake-sale-style mismatch, a missing field and a bad citation.
+
+## Phase 2: Extraction (45 min)
+
+- [ ] Document → numbered lines: PDF text with `unpdf`, plus `.txt` and `.eml` bodies. Images are a stretch goal.
+- [ ] `LlmProvider` interface: `extract(prompt, jsonSchema) → { data, citations, usage }`, with `AnthropicProvider` and a `FakeProvider`
+- [ ] Zod → JSON Schema for structured output
+- [ ] Validate the response with Zod. If it fails, retry once and include the error message in the new prompt.
+- [ ] Record tokens, cost and latency on every call
+
+**Done when:** `pnpm extract sample.pdf --usecase invoice` prints the fields, citations, check results and confidence.
+
+## Phase 3: API + database (45 min)
+
+- [ ] Prisma tables:
+  - `documents`: file, hash, use case, status, numbered text
+  - `extractions`: data, citations, checks, confidence, model, tokens, cost, latency
+  - `reviews`: action, corrected data, timestamp
+  - `eval_runs`: use case, model, prompt version, per-field results, overall numbers
+- [ ] Endpoints: `POST /documents` (upload, with a hash check so the same file isn't processed twice), `GET /documents`, `GET /documents/:id`, `POST /documents/:id/review`, `GET /use-cases`, `GET /evals?useCase=`, `GET /export.csv`
+- [ ] Process documents in the background after upload, tracked by a status field. A real job queue comes later.
+
+**Done when:** you can upload a PDF with curl and watch it go from `processing` to `needs_review`.
+
+## Phase 4: Evals (45 min)
+
+- [ ] `scripts/generate-invoices.ts`: about 20 varied FR/EN PDFs, each with a `.expected.json` answer file
+- [ ] `pnpm eval --usecase invoice [--model x]`: compares each field after normalization, then prints accuracy per field, overall accuracy, cost per document and median time
+- [ ] Save results to `eval_runs` and to a JSON file so runs can be compared
+
+**Done when:** the terminal output looks like the one in the deck, with real numbers.
+
+## Phase 5: Web app (1h15)
+
+- [ ] Vite + React + TanStack Query + Tailwind, with the sidebar layout
+- [ ] **Inbox:** upload area and a table of documents with confidence and status (updates automatically)
+- [ ] **Review:** numbered lines on the left, a form on the right. Clicking a field highlights the line it came from, flagged fields are amber, and the page has Approve / Fix and approve / Reject.
+- [ ] **Use cases:** read-only cards built from the use-case configs
+- [ ] **Quality:** latest eval numbers and a chart comparing the previous and latest runs
+
+**Done when:** you can upload a document, review it and approve it without leaving the browser.
+
+## Phase 6: Ship (30 min)
+
+- [ ] README in French and English: the problem, a diagram, "Why I built it this way" (tradeoffs), "How I used AI tools to build this", the eval results, and next steps
+- [ ] `docker compose up` starts everything, with `FakeProvider` as the default when there's no API key
+- [ ] A 2-minute demo video and screenshots in the README
+
+## If time runs short
+
+Cut in this order:
+
+1. Quality page (keep the eval command)
+2. Use cases page
+3. Inbox (upload with curl and review by ID)
+
+Never cut Phase 1, the citation check or the evals. They're what makes this project stand out.
+
+## Tech decisions
+
+- **AI provider:** Anthropic. Default model `claude-sonnet-5-5`, set through the `ANTHROPIC_MODEL` environment variable (API key in `ANTHROPIC_API_KEY`).
+- **Structured output:** tool use, with the Zod schema converted to JSON Schema as the tool's `input_schema`.
+- **Model comparison:** run the eval on `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-haiku-5-5`, and put the accuracy and cost numbers in the README to justify the default.
+- **Package manager:** pnpm workspaces, no Turborepo.
+- **ORM:** Prisma. JSON columns (extractions, citations, checks) are typed with Zod on read, since Prisma types them loosely.
+
+## Decisions log
+
+Claude Code records here any small choice it makes on its own: the date, the decision and why.
+
+| Date | Decision | Why |
+| --- | --- | --- |
+|  |  |  |
