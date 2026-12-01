@@ -61,3 +61,4 @@ Read it before starting any work.
 - `pnpm test` / `pnpm lint` / `pnpm typecheck`
 - `docker compose up` starts Postgres, the API and the web app
 - `pnpm extract <file> --usecase <name>` and `pnpm eval --usecase <name> [--model <id>]`
+- `pnpm api` starts the API in watch mode (needs `docker compose up -d db`; set `PORT` if 3000 is taken)

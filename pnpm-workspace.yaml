@@ -5,5 +5,8 @@ packages:
   - scripts
 
 # tsx needs esbuild, whose install script checks its native binary.
+# Prisma's install scripts fetch the schema engine used by migrations.
 allowBuilds:
   esbuild: true
+  "@prisma/engines": true
+  prisma: true

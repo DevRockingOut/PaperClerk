@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentStatus {
+  processing
+  auto_approved
+  needs_review
+  failed
+  approved
+  rejected
+}
+
+enum Route {
+  auto_approved
+  needs_review
+  failed
+}
+
+enum ReviewAction {
+  approve
+  reject
+}
+
+model Document {
+  id         String         @id @default(uuid())
+  filename   String
+  mimeType   String
+  /// SHA-256 of the file, so the same file isn't processed twice.
+  hash       String         @unique
+  useCase    String
+  status     DocumentStatus @default(processing)
+  confidence Float?
+  file       Bytes
+  /// Numbered text: line N is lines[N - 1].
+  lines      String[]
+  /// Why processing stopped before an extraction was saved (e.g. the AI provider was unreachable).
+  error      String?
+  createdAt  DateTime       @default(now())
+  extraction Extraction?
+  review     Review?
+
+  @@index([createdAt])
+  @@map("documents")
+}
+
+model Extraction {
+  id             String   @id @default(uuid())
+  documentId     String   @unique
+  document       Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  /// Cited fields ({ value, lines } per field); null when the output never matched the schema.
+  fields         Json?
+  checks         Json
+  citationIssues Json
+  confidence     Float
+  route          Route
+  model          String
+  promptVersion  String
+  inputTokens    Int
+  outputTokens   Int
+  costUsd        Float
+  latencyMs      Int
+  attempts       Int
+  /// Why the last attempt was rejected, when the output never matched the schema.
+  error          String?
+  createdAt      DateTime @default(now())
+
+  @@map("extractions")
+}
+
+model Review {
+  id         String       @id @default(uuid())
+  documentId String       @unique
+  document   Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  action     ReviewAction
+  /// Final plain values (extraction merged with corrections) when approved; null when rejected.
+  fields     Json?
+  /// Checks re-run on the final values; null when rejected.
+  checks     Json?
+  createdAt  DateTime     @default(now())
+
+  @@map("reviews")
+}
+
+model EvalRun {
+  id            String   @id @default(uuid())
+  useCase       String
+  model         String
+  promptVersion String
+  fieldResults  Json
+  summary       Json
+  createdAt     DateTime @default(now())
+
+  @@index([useCase, createdAt])
+  @@map("eval_runs")
+}

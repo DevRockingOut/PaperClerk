@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Nest decorators. No emitDecoratorMetadata: tsx and Vitest don't emit it,
+    // so constructor parameters name their token with @Inject().
+    "experimentalDecorators": true,
+    // The generated Prisma client imports its own files with `.ts` extensions.
+    "allowImportingTsExtensions": true,
+    "types": ["node", "multer"]
+  },
+  "include": ["src", "test", "prisma.config.ts", "vitest.config.ts"]
+}

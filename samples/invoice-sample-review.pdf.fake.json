@@ -1,0 +1,30 @@
+{
+  "invoiceNumber": { "value": "NW-2025-0412", "lines": [4] },
+  "invoiceDate": { "value": "2025-06-02", "lines": [5] },
+  "dueDate": { "value": "2025-07-02", "lines": [6] },
+  "vendorName": { "value": "Northwind Office Supply Ltd.", "lines": [1] },
+  "clientName": { "value": "Lakeshore Dental Clinic", "lines": [7] },
+  "poNumber": { "value": null, "lines": [] },
+  "currency": { "value": "CAD", "lines": [14] },
+  "lineItems": {
+    "value": [
+      {
+        "description": { "value": "Printer paper (case)", "lines": [9] },
+        "quantity": { "value": 3, "lines": [9] },
+        "unitPrice": { "value": 54, "lines": [9] },
+        "amount": { "value": 162, "lines": [9] }
+      },
+      {
+        "description": { "value": "Toner cartridge", "lines": [10] },
+        "quantity": { "value": 1, "lines": [10] },
+        "unitPrice": { "value": 129.5, "lines": [10] },
+        "amount": { "value": 129.5, "lines": [10] }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": { "value": 291.5, "lines": [11] },
+  "gst": { "value": 14.58, "lines": [12] },
+  "qst": { "value": 29.08, "lines": [13] },
+  "total": { "value": 335.16, "lines": [14] }
+}

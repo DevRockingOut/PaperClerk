@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "extract": "tsx scripts/extract.ts"
+    "extract": "tsx scripts/extract.ts",
+    "api": "pnpm --filter @paperclerk/api dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,69 @@
+{
+  "invoiceNumber": {
+    "value": "F-101",
+    "lines": [3]
+  },
+  "invoiceDate": {
+    "value": "2025-06-02",
+    "lines": [4]
+  },
+  "dueDate": {
+    "value": "2025-07-02",
+    "lines": [5]
+  },
+  "vendorName": {
+    "value": "Bureautique Laval inc.",
+    "lines": [1]
+  },
+  "clientName": {
+    "value": "Atelier Brossard",
+    "lines": [6]
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [11]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Papier A4 (boîte)",
+          "lines": [7]
+        },
+        "quantity": {
+          "value": 4,
+          "lines": [7]
+        },
+        "unitPrice": {
+          "value": 42.5,
+          "lines": [7]
+        },
+        "amount": {
+          "value": 170,
+          "lines": [7]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 170,
+    "lines": [8]
+  },
+  "gst": {
+    "value": 8.5,
+    "lines": [9]
+  },
+  "qst": {
+    "value": 16.96,
+    "lines": [10]
+  },
+  "total": {
+    "value": 195.46,
+    "lines": [11]
+  }
+}

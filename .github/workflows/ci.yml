@@ -7,6 +7,21 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      # For the API's end-to-end tests; same host port as docker-compose.yml.
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: paperclerk
+          POSTGRES_PASSWORD: paperclerk
+          POSTGRES_DB: paperclerk
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U paperclerk"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

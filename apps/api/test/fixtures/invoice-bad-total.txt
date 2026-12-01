@@ -1,0 +1,12 @@
+Bureautique Laval inc.
+FACTURE
+Numéro : F-102
+Date : 2026-11-12
+Échéance : 2026-12-12
+Client : Atelier Brossard
+Bon de commande : BC-1
+Papier A4 (boîte) 4 x 42,50 $ = 170,00 $
+Sous-total : 170,00 $
+TPS (5 %) : 8,50 $
+TVQ (9,975 %) : 16,96 $
+Total : 199,99 $ CAD

@@ -1,0 +1,11 @@
+Bureautique Laval inc.
+FACTURE
+Numéro : F-101
+Date : 2025-06-02
+Échéance : 2025-07-02
+Client : Atelier Brossard
+Papier A4 (boîte) 4 x 42,50 $ = 170,00 $
+Sous-total : 170,00 $
+TPS (5 %) : 8,50 $
+TVQ (9,975 %) : 16,96 $
+Total : 195,46 $ CAD
