@@ -1,0 +1,54 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "INV-23906",
+    "invoiceDate": "2026-10-10",
+    "dueDate": "2026-11-09",
+    "vendorName": "Maple Lane Printing",
+    "clientName": "Glenwood Bakery",
+    "poNumber": "PO-3028",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Standing desk",
+        "quantity": 7,
+        "unitPrice": 623.56,
+        "amount": 4364.92
+      },
+      {
+        "description": "Heavy-duty stapler",
+        "quantity": 5,
+        "unitPrice": 33.72,
+        "amount": 168.6
+      },
+      {
+        "description": "USB-C docking station",
+        "quantity": 9,
+        "unitPrice": 129.83,
+        "amount": 1168.47
+      },
+      {
+        "description": "Copy paper, letter (case)",
+        "quantity": 6,
+        "unitPrice": 49.18,
+        "amount": 295.08
+      },
+      {
+        "description": "Ring binders",
+        "quantity": 12,
+        "unitPrice": 10.72,
+        "amount": 128.64
+      },
+      {
+        "description": "Black toner cartridge",
+        "quantity": 6,
+        "unitPrice": 66.24,
+        "amount": 397.44
+      }
+    ],
+    "subtotal": 6523.15,
+    "gst": 326.16,
+    "qst": 650.68,
+    "total": 7499.99
+  }
+}

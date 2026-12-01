@@ -1,4 +1,8 @@
 {
   "extends": "../tsconfig.base.json",
-  "include": ["*.ts"]
+  "compilerOptions": {
+    // The API's generated Prisma client (used to save eval runs) imports its own files with `.ts` extensions.
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.ts", "lib", "test"]
 }

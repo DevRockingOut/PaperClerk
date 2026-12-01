@@ -1,0 +1,197 @@
+{
+  "invoiceNumber": {
+    "value": "038208",
+    "lines": [
+      5
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-11-17",
+    "lines": [
+      6
+    ]
+  },
+  "dueDate": {
+    "value": null,
+    "lines": []
+  },
+  "vendorName": {
+    "value": "Café Ondine",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": null,
+    "lines": []
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      22
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Câble HDMI 2 m",
+          "lines": [
+            8
+          ]
+        },
+        "quantity": {
+          "value": 3,
+          "lines": [
+            9
+          ]
+        },
+        "unitPrice": {
+          "value": 16.99,
+          "lines": [
+            9
+          ]
+        },
+        "amount": {
+          "value": 50.97,
+          "lines": [
+            9
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Chaise ergonomique",
+          "lines": [
+            10
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            11
+          ]
+        },
+        "unitPrice": {
+          "value": 641.57,
+          "lines": [
+            11
+          ]
+        },
+        "amount": {
+          "value": 641.57,
+          "lines": [
+            11
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Frais de livraison",
+          "lines": [
+            12
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            13
+          ]
+        },
+        "unitPrice": {
+          "value": 41.81,
+          "lines": [
+            13
+          ]
+        },
+        "amount": {
+          "value": 41.81,
+          "lines": [
+            13
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Classeurs à anneaux",
+          "lines": [
+            14
+          ]
+        },
+        "quantity": {
+          "value": 8,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 4.41,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 35.28,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Cartouche d'encre noire",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 100.12,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 901.08,
+          "lines": [
+            17
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 1670.71,
+    "lines": [
+      19
+    ]
+  },
+  "gst": {
+    "value": 83.54,
+    "lines": [
+      20
+    ]
+  },
+  "qst": {
+    "value": 166.65,
+    "lines": [
+      21
+    ]
+  },
+  "total": {
+    "value": 1920.9,
+    "lines": [
+      22
+    ]
+  }
+}

@@ -19,3 +19,7 @@ export * from "./llm/prompt";
 export * from "./llm/schema";
 export * from "./pricing";
 export * from "./extract";
+export * from "./eval/schema";
+export * from "./eval/compare";
+export * from "./eval/metrics";
+export * from "./eval/run";

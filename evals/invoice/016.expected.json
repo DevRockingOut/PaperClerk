@@ -1,0 +1,36 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "INV-79385",
+    "invoiceDate": "2026-10-28",
+    "dueDate": "2026-11-27",
+    "vendorName": "Eastern Townships Hardware",
+    "clientName": "Glenwood Bakery",
+    "poNumber": "PO-1899",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Heavy-duty stapler",
+        "quantity": 1,
+        "unitPrice": 30.81,
+        "amount": 30.81
+      },
+      {
+        "description": "Catering, lunch for 12",
+        "quantity": 6,
+        "unitPrice": 400.35,
+        "amount": 2402.1
+      },
+      {
+        "description": "Ring binders",
+        "quantity": 12,
+        "unitPrice": 11.9,
+        "amount": 142.8
+      }
+    ],
+    "subtotal": 2575.71,
+    "gst": 128.79,
+    "qst": 256.93,
+    "total": 2961.43
+  }
+}

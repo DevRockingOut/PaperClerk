@@ -1,0 +1,223 @@
+{
+  "invoiceNumber": {
+    "value": "079129",
+    "lines": [
+      5
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-10-12",
+    "lines": [
+      6
+    ]
+  },
+  "dueDate": {
+    "value": null,
+    "lines": []
+  },
+  "vendorName": {
+    "value": "Quincaillerie Saint-Roch",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": null,
+    "lines": []
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      24
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Chaise ergonomique",
+          "lines": [
+            8
+          ]
+        },
+        "quantity": {
+          "value": 10,
+          "lines": [
+            9
+          ]
+        },
+        "unitPrice": {
+          "value": 347.44,
+          "lines": [
+            9
+          ]
+        },
+        "amount": {
+          "value": 3474.4,
+          "lines": [
+            9
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Cartouche d'encre noire",
+          "lines": [
+            10
+          ]
+        },
+        "quantity": {
+          "value": 2,
+          "lines": [
+            11
+          ]
+        },
+        "unitPrice": {
+          "value": 112.02,
+          "lines": [
+            11
+          ]
+        },
+        "amount": {
+          "value": 224.04,
+          "lines": [
+            11
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Câble HDMI 2 m",
+          "lines": [
+            12
+          ]
+        },
+        "quantity": {
+          "value": 7,
+          "lines": [
+            13
+          ]
+        },
+        "unitPrice": {
+          "value": 18.86,
+          "lines": [
+            13
+          ]
+        },
+        "amount": {
+          "value": 132.02,
+          "lines": [
+            13
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Agrafeuse robuste",
+          "lines": [
+            14
+          ]
+        },
+        "quantity": {
+          "value": 3,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 17.61,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 52.83,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Licence logicielle annuelle",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 11,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 421.08,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 4631.88,
+          "lines": [
+            17
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Classeurs à anneaux",
+          "lines": [
+            18
+          ]
+        },
+        "quantity": {
+          "value": 2,
+          "lines": [
+            19
+          ]
+        },
+        "unitPrice": {
+          "value": 6.66,
+          "lines": [
+            19
+          ]
+        },
+        "amount": {
+          "value": 13.32,
+          "lines": [
+            19
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 8528.49,
+    "lines": [
+      21
+    ]
+  },
+  "gst": {
+    "value": 426.42,
+    "lines": [
+      22
+    ]
+  },
+  "qst": {
+    "value": 850.72,
+    "lines": [
+      23
+    ]
+  },
+  "total": {
+    "value": 9805.63,
+    "lines": [
+      24
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "invoiceNumber": {
+    "value": "INV-96619",
+    "lines": [
+      9
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-11-03",
+    "lines": [
+      10
+    ]
+  },
+  "dueDate": {
+    "value": "2026-12-03",
+    "lines": [
+      11
+    ]
+  },
+  "vendorName": {
+    "value": "Gatineau Hill Catering Ltd.",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Westmount Dental Clinic",
+    "lines": [
+      5
+    ]
+  },
+  "poNumber": {
+    "value": "PO-9168",
+    "lines": [
+      12
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      18
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "On-site support (hours)",
+          "lines": [
+            14
+          ]
+        },
+        "quantity": {
+          "value": 7,
+          "lines": [
+            14
+          ]
+        },
+        "unitPrice": {
+          "value": 133.42,
+          "lines": [
+            14
+          ]
+        },
+        "amount": {
+          "value": 933.94,
+          "lines": [
+            14
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 933.94,
+    "lines": [
+      15
+    ]
+  },
+  "gst": {
+    "value": 46.7,
+    "lines": [
+      16
+    ]
+  },
+  "qst": {
+    "value": 93.16,
+    "lines": [
+      17
+    ]
+  },
+  "total": {
+    "value": 1073.8,
+    "lines": [
+      18
+    ]
+  }
+}

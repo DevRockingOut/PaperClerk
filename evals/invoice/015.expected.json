@@ -1,0 +1,54 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "F-2026-410",
+    "invoiceDate": "2026-11-08",
+    "dueDate": "2026-11-23",
+    "vendorName": "Café Ondine",
+    "clientName": "Studio Mile-End",
+    "poNumber": "BC-9189",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Agrafeuse robuste",
+        "quantity": 10,
+        "unitPrice": 37.64,
+        "amount": 376.4
+      },
+      {
+        "description": "Papier A4 (boîte de 5000)",
+        "quantity": 11,
+        "unitPrice": 36.2,
+        "amount": 398.2
+      },
+      {
+        "description": "Chaise ergonomique",
+        "quantity": 8,
+        "unitPrice": 461.04,
+        "amount": 3688.32
+      },
+      {
+        "description": "Classeurs à anneaux",
+        "quantity": 1,
+        "unitPrice": 8.46,
+        "amount": 8.46
+      },
+      {
+        "description": "Écran 27 pouces",
+        "quantity": 5,
+        "unitPrice": 472.98,
+        "amount": 2364.9
+      },
+      {
+        "description": "Café en grains 1 kg",
+        "quantity": 9,
+        "unitPrice": 31.09,
+        "amount": 279.81
+      }
+    ],
+    "subtotal": 7116.09,
+    "gst": 355.8,
+    "qst": 709.83,
+    "total": 8181.72
+  }
+}

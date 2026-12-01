@@ -1,0 +1,151 @@
+{
+  "invoiceNumber": {
+    "value": "INV-79385",
+    "lines": [
+      6
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-10-28",
+    "lines": [
+      7
+    ]
+  },
+  "dueDate": {
+    "value": "2026-11-27",
+    "lines": [
+      8
+    ]
+  },
+  "vendorName": {
+    "value": "Eastern Townships Hardware",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Glenwood Bakery",
+    "lines": [
+      11
+    ]
+  },
+  "poNumber": {
+    "value": "PO-1899",
+    "lines": [
+      9
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      21
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Heavy-duty stapler",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 30.81,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 30.81,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Catering, lunch for 12",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 6,
+          "lines": [
+            16
+          ]
+        },
+        "unitPrice": {
+          "value": 400.35,
+          "lines": [
+            16
+          ]
+        },
+        "amount": {
+          "value": 2402.1,
+          "lines": [
+            16
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Ring binders",
+          "lines": [
+            17
+          ]
+        },
+        "quantity": {
+          "value": 12,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 11.9,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 142.8,
+          "lines": [
+            17
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 2575.71,
+    "lines": [
+      18
+    ]
+  },
+  "gst": {
+    "value": 128.79,
+    "lines": [
+      19
+    ]
+  },
+  "qst": {
+    "value": 256.93,
+    "lines": [
+      20
+    ]
+  },
+  "total": {
+    "value": 2961.43,
+    "lines": [
+      21
+    ]
+  }
+}

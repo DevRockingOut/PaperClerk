@@ -1,0 +1,30 @@
+{
+  "expectedRoute": "failed",
+  "fields": {
+    "invoiceNumber": "096583",
+    "invoiceDate": "2026-08-18",
+    "dueDate": null,
+    "vendorName": "Gatineau Hill Catering Ltd.",
+    "clientName": null,
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Delivery fee",
+        "quantity": 7,
+        "unitPrice": 36.82,
+        "amount": 257.74
+      },
+      {
+        "description": "Ring binders",
+        "quantity": 10,
+        "unitPrice": 8.34,
+        "amount": 83.4
+      }
+    ],
+    "subtotal": 341.14,
+    "gst": 17.06,
+    "qst": 34.03,
+    "total": 492.23
+  }
+}

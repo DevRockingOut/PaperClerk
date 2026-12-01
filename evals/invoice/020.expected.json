@@ -1,0 +1,48 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "088147",
+    "invoiceDate": "2026-10-01",
+    "dueDate": null,
+    "vendorName": "Maple Lane Printing",
+    "clientName": null,
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Ring binders",
+        "quantity": 6,
+        "unitPrice": 4.03,
+        "amount": 24.18
+      },
+      {
+        "description": "Heavy-duty stapler",
+        "quantity": 7,
+        "unitPrice": 18.92,
+        "amount": 132.44
+      },
+      {
+        "description": "Copy paper, letter (case)",
+        "quantity": 5,
+        "unitPrice": 58.88,
+        "amount": 294.4
+      },
+      {
+        "description": "Standing desk",
+        "quantity": 8,
+        "unitPrice": 755.78,
+        "amount": 6046.24
+      },
+      {
+        "description": "Catering, lunch for 12",
+        "quantity": 5,
+        "unitPrice": 193.12,
+        "amount": 965.6
+      }
+    ],
+    "subtotal": 7462.86,
+    "gst": 373.14,
+    "qst": 744.42,
+    "total": 8580.42
+  }
+}

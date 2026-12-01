@@ -1,0 +1,36 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "033618",
+    "invoiceDate": "2026-09-07",
+    "dueDate": null,
+    "vendorName": "Café Ondine",
+    "clientName": null,
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Frais de livraison",
+        "quantity": 10,
+        "unitPrice": 22.98,
+        "amount": 229.8
+      },
+      {
+        "description": "Café en grains 1 kg",
+        "quantity": 4,
+        "unitPrice": 25.28,
+        "amount": 101.12
+      },
+      {
+        "description": "Soutien technique (heures)",
+        "quantity": 8,
+        "unitPrice": 107.2,
+        "amount": 857.6
+      }
+    ],
+    "subtotal": 1188.52,
+    "gst": 59.43,
+    "qst": 118.55,
+    "total": 1366.5
+  }
+}

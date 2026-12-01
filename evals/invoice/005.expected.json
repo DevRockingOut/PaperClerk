@@ -1,0 +1,48 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "038208",
+    "invoiceDate": "2026-11-17",
+    "dueDate": null,
+    "vendorName": "Café Ondine",
+    "clientName": null,
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Câble HDMI 2 m",
+        "quantity": 3,
+        "unitPrice": 16.99,
+        "amount": 50.97
+      },
+      {
+        "description": "Chaise ergonomique",
+        "quantity": 1,
+        "unitPrice": 641.57,
+        "amount": 641.57
+      },
+      {
+        "description": "Frais de livraison",
+        "quantity": 1,
+        "unitPrice": 41.81,
+        "amount": 41.81
+      },
+      {
+        "description": "Classeurs à anneaux",
+        "quantity": 8,
+        "unitPrice": 4.41,
+        "amount": 35.28
+      },
+      {
+        "description": "Cartouche d'encre noire",
+        "quantity": 9,
+        "unitPrice": 100.12,
+        "amount": 901.08
+      }
+    ],
+    "subtotal": 1670.71,
+    "gst": 83.54,
+    "qst": 166.65,
+    "total": 1920.9
+  }
+}

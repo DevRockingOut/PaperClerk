@@ -1,0 +1,119 @@
+{
+  "invoiceNumber": {
+    "value": "096583",
+    "lines": [
+      5
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-08-18",
+    "lines": [
+      6
+    ]
+  },
+  "dueDate": {
+    "value": null,
+    "lines": []
+  },
+  "vendorName": {
+    "value": "Gatineau Hill Catering Ltd.",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": null,
+    "lines": []
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      16
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Delivery fee",
+          "lines": [
+            8
+          ]
+        },
+        "quantity": {
+          "value": 7,
+          "lines": [
+            9
+          ]
+        },
+        "unitPrice": {
+          "value": 36.82,
+          "lines": [
+            9
+          ]
+        },
+        "amount": {
+          "value": 257.74,
+          "lines": [
+            9
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Ring binders",
+          "lines": [
+            10
+          ]
+        },
+        "quantity": {
+          "value": 10,
+          "lines": [
+            11
+          ]
+        },
+        "unitPrice": {
+          "value": 8.34,
+          "lines": [
+            11
+          ]
+        },
+        "amount": {
+          "value": 83.4,
+          "lines": [
+            11
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 341.14,
+    "lines": [
+      13
+    ]
+  },
+  "gst": {
+    "value": 17.06,
+    "lines": [
+      14
+    ]
+  },
+  "qst": {
+    "value": 34.03,
+    "lines": [
+      15
+    ]
+  },
+  "total": {
+    "value": 492.23,
+    "lines": [
+      16
+    ]
+  }
+}

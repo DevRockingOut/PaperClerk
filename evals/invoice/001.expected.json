@@ -1,0 +1,30 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "F-2026-685",
+    "invoiceDate": "2026-10-23",
+    "dueDate": "2026-12-07",
+    "vendorName": "Bureautique Laval inc.",
+    "clientName": "Groupe Verdun Construction",
+    "poNumber": "BC-5916",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Chaise ergonomique",
+        "quantity": 2,
+        "unitPrice": 740.37,
+        "amount": 1480.74
+      },
+      {
+        "description": "Entretien des bureaux",
+        "quantity": 2,
+        "unitPrice": 386.1,
+        "amount": 772.2
+      }
+    ],
+    "subtotal": 2252.94,
+    "gst": 112.65,
+    "qst": 224.73,
+    "total": 2590.32
+  }
+}

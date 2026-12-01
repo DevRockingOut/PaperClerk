@@ -1,0 +1,48 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "INV-40018",
+    "invoiceDate": "2026-08-27",
+    "dueDate": "2026-09-11",
+    "vendorName": "Northbridge Supply Co.",
+    "clientName": "Pine Hill Architects",
+    "poNumber": "PO-8313",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "On-site support (hours)",
+        "quantity": 1,
+        "unitPrice": 125.2,
+        "amount": 125.2
+      },
+      {
+        "description": "USB-C docking station",
+        "quantity": 9,
+        "unitPrice": 92.36,
+        "amount": 831.24
+      },
+      {
+        "description": "Annual software licence",
+        "quantity": 9,
+        "unitPrice": 187.59,
+        "amount": 1688.31
+      },
+      {
+        "description": "Copy paper, letter (case)",
+        "quantity": 5,
+        "unitPrice": 48.54,
+        "amount": 242.7
+      },
+      {
+        "description": "27-inch monitor",
+        "quantity": 2,
+        "unitPrice": 226.38,
+        "amount": 452.76
+      }
+    ],
+    "subtotal": 3340.21,
+    "gst": 167.01,
+    "qst": 333.19,
+    "total": 3840.41
+  }
+}

@@ -12,6 +12,8 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "extract": "tsx scripts/extract.ts",
+    "eval": "tsx scripts/eval.ts",
+    "generate-invoices": "tsx scripts/generate-invoices.ts",
     "api": "pnpm --filter @paperclerk/api dev"
   },
   "devDependencies": {

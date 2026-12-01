@@ -1,0 +1,42 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "F-2026-369",
+    "invoiceDate": "2026-09-25",
+    "dueDate": "2026-11-09",
+    "vendorName": "Électro Beauce ltée",
+    "clientName": "Atelier Brossard",
+    "poNumber": "BC-2142",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Licence logicielle annuelle",
+        "quantity": 9,
+        "unitPrice": 472.11,
+        "amount": 4248.99
+      },
+      {
+        "description": "Frais de livraison",
+        "quantity": 5,
+        "unitPrice": 34.14,
+        "amount": 170.7
+      },
+      {
+        "description": "Agrafeuse robuste",
+        "quantity": 9,
+        "unitPrice": 36.13,
+        "amount": 325.17
+      },
+      {
+        "description": "Câble HDMI 2 m",
+        "quantity": 1,
+        "unitPrice": 13.8,
+        "amount": 13.8
+      }
+    ],
+    "subtotal": 4758.66,
+    "gst": 237.93,
+    "qst": 474.68,
+    "total": 5471.27
+  }
+}

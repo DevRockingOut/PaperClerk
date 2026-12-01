@@ -1,0 +1,99 @@
+{
+  "invoiceNumber": {
+    "value": "F-2026-354",
+    "lines": [
+      9
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-10-01",
+    "lines": [
+      10
+    ]
+  },
+  "dueDate": {
+    "value": "2026-10-31",
+    "lines": [
+      11
+    ]
+  },
+  "vendorName": {
+    "value": "Électro Beauce ltée",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Studio Mile-End",
+    "lines": [
+      5
+    ]
+  },
+  "poNumber": {
+    "value": "BC-3335",
+    "lines": [
+      12
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      18
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Papier A4 (boîte de 5000)",
+          "lines": [
+            14
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            14
+          ]
+        },
+        "unitPrice": {
+          "value": 40.69,
+          "lines": [
+            14
+          ]
+        },
+        "amount": {
+          "value": 40.69,
+          "lines": [
+            14
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 40.69,
+    "lines": [
+      15
+    ]
+  },
+  "gst": {
+    "value": 2.03,
+    "lines": [
+      16
+    ]
+  },
+  "qst": {
+    "value": 4.06,
+    "lines": [
+      17
+    ]
+  },
+  "total": {
+    "value": 46.78,
+    "lines": [
+      18
+    ]
+  }
+}

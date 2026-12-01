@@ -1,0 +1,229 @@
+{
+  "invoiceNumber": {
+    "value": "F-2026-147",
+    "lines": [
+      6
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-08-23",
+    "lines": [
+      7
+    ]
+  },
+  "dueDate": {
+    "value": "2026-09-22",
+    "lines": [
+      8
+    ]
+  },
+  "vendorName": {
+    "value": "Quincaillerie Saint-Roch",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Atelier Brossard",
+    "lines": [
+      11
+    ]
+  },
+  "poNumber": {
+    "value": "BC-3233",
+    "lines": [
+      9
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      24
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Agrafeuse robuste",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 4,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 18.63,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 74.52,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Classeurs à anneaux",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 4,
+          "lines": [
+            16
+          ]
+        },
+        "unitPrice": {
+          "value": 5.12,
+          "lines": [
+            16
+          ]
+        },
+        "amount": {
+          "value": 20.48,
+          "lines": [
+            16
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Écran 27 pouces",
+          "lines": [
+            17
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 220.96,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 220.96,
+          "lines": [
+            17
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Licence logicielle annuelle",
+          "lines": [
+            18
+          ]
+        },
+        "quantity": {
+          "value": 2,
+          "lines": [
+            18
+          ]
+        },
+        "unitPrice": {
+          "value": 193.39,
+          "lines": [
+            18
+          ]
+        },
+        "amount": {
+          "value": 386.78,
+          "lines": [
+            18
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Chaise ergonomique",
+          "lines": [
+            19
+          ]
+        },
+        "quantity": {
+          "value": 11,
+          "lines": [
+            19
+          ]
+        },
+        "unitPrice": {
+          "value": 744.05,
+          "lines": [
+            19
+          ]
+        },
+        "amount": {
+          "value": 8184.55,
+          "lines": [
+            19
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Câble HDMI 2 m",
+          "lines": [
+            20
+          ]
+        },
+        "quantity": {
+          "value": 8,
+          "lines": [
+            20
+          ]
+        },
+        "unitPrice": {
+          "value": 28.12,
+          "lines": [
+            20
+          ]
+        },
+        "amount": {
+          "value": 224.96,
+          "lines": [
+            20
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 9112.25,
+    "lines": [
+      21
+    ]
+  },
+  "gst": {
+    "value": 455.61,
+    "lines": [
+      22
+    ]
+  },
+  "qst": {
+    "value": 908.95,
+    "lines": [
+      23
+    ]
+  },
+  "total": {
+    "value": 10476.81,
+    "lines": [
+      24
+    ]
+  }
+}

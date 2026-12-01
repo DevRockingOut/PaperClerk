@@ -1,0 +1,125 @@
+{
+  "invoiceNumber": {
+    "value": "F-2026-685",
+    "lines": [
+      6
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-10-23",
+    "lines": [
+      7
+    ]
+  },
+  "dueDate": {
+    "value": "2026-12-07",
+    "lines": [
+      8
+    ]
+  },
+  "vendorName": {
+    "value": "Bureautique Laval inc.",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Groupe Verdun Construction",
+    "lines": [
+      11
+    ]
+  },
+  "poNumber": {
+    "value": "BC-5916",
+    "lines": [
+      9
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      20
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Chaise ergonomique",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 2,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 740.37,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 1480.74,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Entretien des bureaux",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 2,
+          "lines": [
+            16
+          ]
+        },
+        "unitPrice": {
+          "value": 386.1,
+          "lines": [
+            16
+          ]
+        },
+        "amount": {
+          "value": 772.2,
+          "lines": [
+            16
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 2252.94,
+    "lines": [
+      17
+    ]
+  },
+  "gst": {
+    "value": 112.65,
+    "lines": [
+      18
+    ]
+  },
+  "qst": {
+    "value": 224.73,
+    "lines": [
+      19
+    ]
+  },
+  "total": {
+    "value": 2590.32,
+    "lines": [
+      20
+    ]
+  }
+}

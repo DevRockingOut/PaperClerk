@@ -1,0 +1,30 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "030314",
+    "invoiceDate": "2026-09-20",
+    "dueDate": null,
+    "vendorName": "Gatineau Hill Catering Ltd.",
+    "clientName": null,
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "27-inch monitor",
+        "quantity": 9,
+        "unitPrice": 231.06,
+        "amount": 2079.54
+      },
+      {
+        "description": "Standing desk",
+        "quantity": 11,
+        "unitPrice": 327.2,
+        "amount": 3599.2
+      }
+    ],
+    "subtotal": 5678.74,
+    "gst": 283.94,
+    "qst": 566.45,
+    "total": 6529.13
+  }
+}

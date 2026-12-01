@@ -1,0 +1,145 @@
+{
+  "invoiceNumber": {
+    "value": "033618",
+    "lines": [
+      5
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-09-07",
+    "lines": [
+      6
+    ]
+  },
+  "dueDate": {
+    "value": null,
+    "lines": []
+  },
+  "vendorName": {
+    "value": "Café Ondine",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": null,
+    "lines": []
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      18
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Frais de livraison",
+          "lines": [
+            8
+          ]
+        },
+        "quantity": {
+          "value": 10,
+          "lines": [
+            9
+          ]
+        },
+        "unitPrice": {
+          "value": 22.98,
+          "lines": [
+            9
+          ]
+        },
+        "amount": {
+          "value": 229.8,
+          "lines": [
+            9
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Café en grains 1 kg",
+          "lines": [
+            10
+          ]
+        },
+        "quantity": {
+          "value": 4,
+          "lines": [
+            11
+          ]
+        },
+        "unitPrice": {
+          "value": 25.28,
+          "lines": [
+            11
+          ]
+        },
+        "amount": {
+          "value": 101.12,
+          "lines": [
+            11
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Soutien technique (heures)",
+          "lines": [
+            12
+          ]
+        },
+        "quantity": {
+          "value": 8,
+          "lines": [
+            13
+          ]
+        },
+        "unitPrice": {
+          "value": 107.2,
+          "lines": [
+            13
+          ]
+        },
+        "amount": {
+          "value": 857.6,
+          "lines": [
+            13
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 1188.52,
+    "lines": [
+      15
+    ]
+  },
+  "gst": {
+    "value": 59.43,
+    "lines": [
+      16
+    ]
+  },
+  "qst": {
+    "value": 118.55,
+    "lines": [
+      17
+    ]
+  },
+  "total": {
+    "value": 1366.5,
+    "lines": [
+      18
+    ]
+  }
+}

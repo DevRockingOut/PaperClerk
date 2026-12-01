@@ -1,0 +1,93 @@
+{
+  "invoiceNumber": {
+    "value": "080085",
+    "lines": [
+      5
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-10-22",
+    "lines": [
+      6
+    ]
+  },
+  "dueDate": {
+    "value": null,
+    "lines": []
+  },
+  "vendorName": {
+    "value": "Harbourview IT Services",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": null,
+    "lines": []
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      14
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Annual software licence",
+          "lines": [
+            8
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            9
+          ]
+        },
+        "unitPrice": {
+          "value": 525.18,
+          "lines": [
+            9
+          ]
+        },
+        "amount": {
+          "value": 525.18,
+          "lines": [
+            9
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 525.18,
+    "lines": [
+      11
+    ]
+  },
+  "gst": {
+    "value": 26.26,
+    "lines": [
+      12
+    ]
+  },
+  "qst": {
+    "value": 52.39,
+    "lines": [
+      13
+    ]
+  },
+  "total": {
+    "value": 603.83,
+    "lines": [
+      14
+    ]
+  }
+}

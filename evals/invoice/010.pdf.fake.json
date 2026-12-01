@@ -1,0 +1,229 @@
+{
+  "invoiceNumber": {
+    "value": "INV-23906",
+    "lines": [
+      6
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-10-10",
+    "lines": [
+      7
+    ]
+  },
+  "dueDate": {
+    "value": "2026-11-09",
+    "lines": [
+      8
+    ]
+  },
+  "vendorName": {
+    "value": "Maple Lane Printing",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Glenwood Bakery",
+    "lines": [
+      11
+    ]
+  },
+  "poNumber": {
+    "value": "PO-3028",
+    "lines": [
+      9
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      24
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Standing desk",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 7,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 623.56,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 4364.92,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Heavy-duty stapler",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 5,
+          "lines": [
+            16
+          ]
+        },
+        "unitPrice": {
+          "value": 33.72,
+          "lines": [
+            16
+          ]
+        },
+        "amount": {
+          "value": 168.6,
+          "lines": [
+            16
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "USB-C docking station",
+          "lines": [
+            17
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 129.83,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 1168.47,
+          "lines": [
+            17
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Copy paper, letter (case)",
+          "lines": [
+            18
+          ]
+        },
+        "quantity": {
+          "value": 6,
+          "lines": [
+            18
+          ]
+        },
+        "unitPrice": {
+          "value": 49.18,
+          "lines": [
+            18
+          ]
+        },
+        "amount": {
+          "value": 295.08,
+          "lines": [
+            18
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Ring binders",
+          "lines": [
+            19
+          ]
+        },
+        "quantity": {
+          "value": 12,
+          "lines": [
+            19
+          ]
+        },
+        "unitPrice": {
+          "value": 10.72,
+          "lines": [
+            19
+          ]
+        },
+        "amount": {
+          "value": 128.64,
+          "lines": [
+            19
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Black toner cartridge",
+          "lines": [
+            20
+          ]
+        },
+        "quantity": {
+          "value": 6,
+          "lines": [
+            20
+          ]
+        },
+        "unitPrice": {
+          "value": 66.24,
+          "lines": [
+            20
+          ]
+        },
+        "amount": {
+          "value": 397.44,
+          "lines": [
+            20
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 6523.15,
+    "lines": [
+      21
+    ]
+  },
+  "gst": {
+    "value": 326.16,
+    "lines": [
+      22
+    ]
+  },
+  "qst": {
+    "value": 650.68,
+    "lines": [
+      23
+    ]
+  },
+  "total": {
+    "value": 7499.99,
+    "lines": [
+      24
+    ]
+  }
+}

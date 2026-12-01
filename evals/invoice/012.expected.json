@@ -1,0 +1,30 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "INV-97063",
+    "invoiceDate": "2026-11-15",
+    "dueDate": "2026-11-30",
+    "vendorName": "Northbridge Supply Co.",
+    "clientName": "Glenwood Bakery",
+    "poNumber": "PO-9181",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Catering, lunch for 12",
+        "quantity": 3,
+        "unitPrice": 390.79,
+        "amount": 1172.37
+      },
+      {
+        "description": "On-site support (hours)",
+        "quantity": 6.5,
+        "unitPrice": 101.48,
+        "amount": 659.62
+      }
+    ],
+    "subtotal": 1831.99,
+    "gst": 91.6,
+    "qst": 182.74,
+    "total": 2106.33
+  }
+}

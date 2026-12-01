@@ -1,4 +1,10 @@
-import { z, type CheckResult, type CitationIssue, type ExtractedFields } from "@paperclerk/core";
+import {
+  documentResultSchema,
+  z,
+  type CheckResult,
+  type CitationIssue,
+  type ExtractedFields,
+} from "@paperclerk/core";
 import type { Prisma } from "../generated/prisma/client.ts";
 
 // Prisma types JSON columns loosely, so every read goes through one of these.
@@ -32,8 +38,8 @@ export const citationIssuesSchema: z.ZodType<CitationIssue[]> = z.array(
 /** Plain values (no citations), as saved on a review. */
 export const plainFieldsSchema = z.record(z.string(), z.unknown());
 
-/** Eval run columns: their exact shape is set by the eval command (Phase 4). */
-export const evalJsonSchema = z.json();
+/** `eval_runs.fieldResults`: one graded document per entry, as written by `pnpm eval`. */
+export const evalDocumentsSchema = z.array(documentResultSchema);
 
 /**
  * Core's results are plain JSON data, but its interfaces have no index

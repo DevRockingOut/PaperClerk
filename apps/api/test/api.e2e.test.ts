@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { summarize } from "@paperclerk/core";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DocumentDetailDto, DocumentDto } from "../src/documents/document.dto";
@@ -250,7 +251,12 @@ describe("GET /use-cases", () => {
 
 describe("GET /evals", () => {
   it("lists saved runs newest first, filtered by use case", async () => {
-    const run = { model: "fake", promptVersion: "v1", fieldResults: {}, summary: { accuracy: 1 } };
+    const run = {
+      model: "fake",
+      promptVersion: "v1",
+      fieldResults: [],
+      summary: summarize(["total"], []),
+    };
     await t.prisma.evalRun.create({
       data: { ...run, useCase: "invoice", createdAt: new Date("2026-11-01") },
     });
@@ -269,7 +275,7 @@ describe("GET /evals", () => {
       "2026-11-02T00:00:00.000Z",
       "2026-11-01T00:00:00.000Z",
     ]);
-    expect(invoice[0]?.summary).toEqual({ accuracy: 1 });
+    expect(invoice[0]?.summary).toEqual(summarize(["total"], []));
   });
 });
 

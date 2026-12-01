@@ -1,0 +1,54 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "F-2026-147",
+    "invoiceDate": "2026-08-23",
+    "dueDate": "2026-09-22",
+    "vendorName": "Quincaillerie Saint-Roch",
+    "clientName": "Atelier Brossard",
+    "poNumber": "BC-3233",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Agrafeuse robuste",
+        "quantity": 4,
+        "unitPrice": 18.63,
+        "amount": 74.52
+      },
+      {
+        "description": "Classeurs à anneaux",
+        "quantity": 4,
+        "unitPrice": 5.12,
+        "amount": 20.48
+      },
+      {
+        "description": "Écran 27 pouces",
+        "quantity": 1,
+        "unitPrice": 220.96,
+        "amount": 220.96
+      },
+      {
+        "description": "Licence logicielle annuelle",
+        "quantity": 2,
+        "unitPrice": 193.39,
+        "amount": 386.78
+      },
+      {
+        "description": "Chaise ergonomique",
+        "quantity": 11,
+        "unitPrice": 744.05,
+        "amount": 8184.55
+      },
+      {
+        "description": "Câble HDMI 2 m",
+        "quantity": 8,
+        "unitPrice": 28.12,
+        "amount": 224.96
+      }
+    ],
+    "subtotal": 9112.25,
+    "gst": 455.61,
+    "qst": 908.95,
+    "total": 10476.81
+  }
+}

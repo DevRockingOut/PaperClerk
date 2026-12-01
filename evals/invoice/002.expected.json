@@ -1,0 +1,24 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "080085",
+    "invoiceDate": "2026-10-22",
+    "dueDate": null,
+    "vendorName": "Harbourview IT Services",
+    "clientName": null,
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Annual software licence",
+        "quantity": 1,
+        "unitPrice": 525.18,
+        "amount": 525.18
+      }
+    ],
+    "subtotal": 525.18,
+    "gst": 26.26,
+    "qst": 52.39,
+    "total": 603.83
+  }
+}

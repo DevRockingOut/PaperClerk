@@ -1,0 +1,119 @@
+{
+  "invoiceNumber": {
+    "value": "030314",
+    "lines": [
+      5
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-09-20",
+    "lines": [
+      6
+    ]
+  },
+  "dueDate": {
+    "value": null,
+    "lines": []
+  },
+  "vendorName": {
+    "value": "Gatineau Hill Catering Ltd.",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": null,
+    "lines": []
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      16
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "27-inch monitor",
+          "lines": [
+            8
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            9
+          ]
+        },
+        "unitPrice": {
+          "value": 231.06,
+          "lines": [
+            9
+          ]
+        },
+        "amount": {
+          "value": 2079.54,
+          "lines": [
+            9
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Standing desk",
+          "lines": [
+            10
+          ]
+        },
+        "quantity": {
+          "value": 11,
+          "lines": [
+            11
+          ]
+        },
+        "unitPrice": {
+          "value": 327.2,
+          "lines": [
+            11
+          ]
+        },
+        "amount": {
+          "value": 3599.2,
+          "lines": [
+            11
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 5678.74,
+    "lines": [
+      13
+    ]
+  },
+  "gst": {
+    "value": 283.94,
+    "lines": [
+      14
+    ]
+  },
+  "qst": {
+    "value": 566.45,
+    "lines": [
+      15
+    ]
+  },
+  "total": {
+    "value": 6529.13,
+    "lines": [
+      16
+    ]
+  }
+}

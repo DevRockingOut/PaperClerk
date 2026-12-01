@@ -1,0 +1,24 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "F-2026-354",
+    "invoiceDate": "2026-10-01",
+    "dueDate": "2026-10-31",
+    "vendorName": "Électro Beauce ltée",
+    "clientName": "Studio Mile-End",
+    "poNumber": "BC-3335",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Papier A4 (boîte de 5000)",
+        "quantity": 1,
+        "unitPrice": 40.69,
+        "amount": 40.69
+      }
+    ],
+    "subtotal": 40.69,
+    "gst": 2.03,
+    "qst": 4.06,
+    "total": 46.78
+  }
+}

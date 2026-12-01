@@ -1,0 +1,201 @@
+{
+  "invoiceNumber": {
+    "value": "INV-40018",
+    "lines": [
+      9
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-08-27",
+    "lines": [
+      10
+    ]
+  },
+  "dueDate": {
+    "value": "2026-09-11",
+    "lines": [
+      11
+    ]
+  },
+  "vendorName": {
+    "value": "Northbridge Supply Co.",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Pine Hill Architects",
+    "lines": [
+      5
+    ]
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      22
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "On-site support (hours)",
+          "lines": [
+            14
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            14
+          ]
+        },
+        "unitPrice": {
+          "value": 125.2,
+          "lines": [
+            14
+          ]
+        },
+        "amount": {
+          "value": 125.2,
+          "lines": [
+            14
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "USB-C docking station",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 92.36,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 831.24,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Annual software licence",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            16
+          ]
+        },
+        "unitPrice": {
+          "value": 187.59,
+          "lines": [
+            16
+          ]
+        },
+        "amount": {
+          "value": 1688.31,
+          "lines": [
+            16
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Copy paper, letter (case)",
+          "lines": [
+            17
+          ]
+        },
+        "quantity": {
+          "value": 5,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 48.54,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 242.7,
+          "lines": [
+            17
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "27-inch monitor",
+          "lines": [
+            18
+          ]
+        },
+        "quantity": {
+          "value": 2,
+          "lines": [
+            18
+          ]
+        },
+        "unitPrice": {
+          "value": 226.38,
+          "lines": [
+            18
+          ]
+        },
+        "amount": {
+          "value": 452.76,
+          "lines": [
+            18
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 3340.21,
+    "lines": [
+      19
+    ]
+  },
+  "gst": {
+    "value": 167.01,
+    "lines": [
+      20
+    ]
+  },
+  "qst": {
+    "value": 333.19,
+    "lines": [
+      21
+    ]
+  },
+  "total": {
+    "value": 3840.41,
+    "lines": [
+      22
+    ]
+  }
+}

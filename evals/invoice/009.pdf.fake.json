@@ -1,0 +1,177 @@
+{
+  "invoiceNumber": {
+    "value": "F-2026-369",
+    "lines": [
+      9
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-09-25",
+    "lines": [
+      10
+    ]
+  },
+  "dueDate": {
+    "value": "2026-11-09",
+    "lines": [
+      11
+    ]
+  },
+  "vendorName": {
+    "value": "Électro Beauce ltée",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Atelier Brossard",
+    "lines": [
+      5
+    ]
+  },
+  "poNumber": {
+    "value": "BC-2142",
+    "lines": [
+      12
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      21
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Licence logicielle annuelle",
+          "lines": [
+            14
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            14
+          ]
+        },
+        "unitPrice": {
+          "value": 472.11,
+          "lines": [
+            14
+          ]
+        },
+        "amount": {
+          "value": 4248.99,
+          "lines": [
+            14
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Frais de livraison",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 5,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 34.14,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 170.7,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Agrafeuse robuste",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            16
+          ]
+        },
+        "unitPrice": {
+          "value": 36.13,
+          "lines": [
+            16
+          ]
+        },
+        "amount": {
+          "value": 325.17,
+          "lines": [
+            16
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Câble HDMI 2 m",
+          "lines": [
+            17
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 13.8,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 13.8,
+          "lines": [
+            17
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 4758.66,
+    "lines": [
+      18
+    ]
+  },
+  "gst": {
+    "value": 237.93,
+    "lines": [
+      19
+    ]
+  },
+  "qst": {
+    "value": 474.68,
+    "lines": [
+      20
+    ]
+  },
+  "total": {
+    "value": 5472.27,
+    "lines": [
+      21
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "invoiceNumber": {
+    "value": "INV-68029",
+    "lines": [
+      6
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-09-27",
+    "lines": [
+      7
+    ]
+  },
+  "dueDate": {
+    "value": "2026-10-11",
+    "lines": [
+      8
+    ]
+  },
+  "vendorName": {
+    "value": "Eastern Townships Hardware",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Pine Hill Architects",
+    "lines": [
+      10
+    ]
+  },
+  "poNumber": {
+    "value": null,
+    "lines": []
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      19
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Catering, lunch for 12",
+          "lines": [
+            14
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            14
+          ]
+        },
+        "unitPrice": {
+          "value": 227.29,
+          "lines": [
+            14
+          ]
+        },
+        "amount": {
+          "value": 227.29,
+          "lines": [
+            14
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Annual software licence",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 4,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 308.5,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 1234,
+          "lines": [
+            15
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 1461.29,
+    "lines": [
+      16
+    ]
+  },
+  "gst": {
+    "value": 73.06,
+    "lines": [
+      17
+    ]
+  },
+  "qst": {
+    "value": 145.76,
+    "lines": [
+      18
+    ]
+  },
+  "total": {
+    "value": 1680.11,
+    "lines": [
+      19
+    ]
+  }
+}

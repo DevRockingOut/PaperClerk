@@ -1,0 +1,54 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "079129",
+    "invoiceDate": "2026-10-12",
+    "dueDate": null,
+    "vendorName": "Quincaillerie Saint-Roch",
+    "clientName": null,
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Chaise ergonomique",
+        "quantity": 10,
+        "unitPrice": 347.44,
+        "amount": 3474.4
+      },
+      {
+        "description": "Cartouche d'encre noire",
+        "quantity": 2,
+        "unitPrice": 112.02,
+        "amount": 224.04
+      },
+      {
+        "description": "Câble HDMI 2 m",
+        "quantity": 7,
+        "unitPrice": 18.86,
+        "amount": 132.02
+      },
+      {
+        "description": "Agrafeuse robuste",
+        "quantity": 3,
+        "unitPrice": 17.61,
+        "amount": 52.83
+      },
+      {
+        "description": "Licence logicielle annuelle",
+        "quantity": 11,
+        "unitPrice": 421.08,
+        "amount": 4631.88
+      },
+      {
+        "description": "Classeurs à anneaux",
+        "quantity": 2,
+        "unitPrice": 6.66,
+        "amount": 13.32
+      }
+    ],
+    "subtotal": 8528.49,
+    "gst": 426.42,
+    "qst": 850.72,
+    "total": 9805.63
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "INV-96619",
+    "invoiceDate": "2026-11-03",
+    "dueDate": "2026-12-03",
+    "vendorName": "Gatineau Hill Catering Ltd.",
+    "clientName": "Westmount Dental Clinic",
+    "poNumber": "PO-9168",
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "On-site support (hours)",
+        "quantity": 7,
+        "unitPrice": 133.42,
+        "amount": 933.94
+      }
+    ],
+    "subtotal": 933.94,
+    "gst": 46.7,
+    "qst": 93.16,
+    "total": 1073.8
+  }
+}

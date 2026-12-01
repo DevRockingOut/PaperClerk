@@ -1,7 +1,7 @@
 import { Controller, Get, Inject, Query } from "@nestjs/common";
-import { z } from "@paperclerk/core";
+import { evalSummarySchema, z, type DocumentResult, type EvalSummary } from "@paperclerk/core";
 import { parseInput } from "../errors";
-import { evalJsonSchema } from "../prisma/json";
+import { evalDocumentsSchema } from "../prisma/json";
 import { PrismaService } from "../prisma/prisma.service";
 
 const evalsQuery = z.object({ useCase: z.string().min(1).optional() });
@@ -11,8 +11,9 @@ export interface EvalRunDto {
   useCase: string;
   model: string;
   promptVersion: string;
-  fieldResults: z.infer<typeof evalJsonSchema>;
-  summary: z.infer<typeof evalJsonSchema>;
+  /** Per document: each field's expected and extracted value, and the route taken. */
+  fieldResults: DocumentResult[];
+  summary: EvalSummary;
   createdAt: Date;
 }
 
@@ -33,8 +34,8 @@ export class EvalsController {
       useCase: run.useCase,
       model: run.model,
       promptVersion: run.promptVersion,
-      fieldResults: evalJsonSchema.parse(run.fieldResults),
-      summary: evalJsonSchema.parse(run.summary),
+      fieldResults: evalDocumentsSchema.parse(run.fieldResults),
+      summary: evalSummarySchema.parse(run.summary),
       createdAt: run.createdAt,
     }));
   }

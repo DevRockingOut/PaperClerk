@@ -1,0 +1,30 @@
+{
+  "expectedRoute": "auto_approved",
+  "fields": {
+    "invoiceNumber": "INV-68029",
+    "invoiceDate": "2026-09-26",
+    "dueDate": "2026-10-11",
+    "vendorName": "Eastern Townships Hardware",
+    "clientName": "Pine Hill Architects",
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Catering, lunch for 12",
+        "quantity": 1,
+        "unitPrice": 227.29,
+        "amount": 227.29
+      },
+      {
+        "description": "Annual software licence",
+        "quantity": 4,
+        "unitPrice": 308.5,
+        "amount": 1234
+      }
+    ],
+    "subtotal": 1461.29,
+    "gst": 73.06,
+    "qst": 145.76,
+    "total": 1680.11
+  }
+}

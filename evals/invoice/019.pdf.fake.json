@@ -1,0 +1,229 @@
+{
+  "invoiceNumber": {
+    "value": "F-2026-822",
+    "lines": [
+      6
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-10-31",
+    "lines": [
+      7
+    ]
+  },
+  "dueDate": {
+    "value": "2026-11-30",
+    "lines": [
+      8
+    ]
+  },
+  "vendorName": {
+    "value": "Électro Beauce ltée",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Atelier Brossard",
+    "lines": [
+      11
+    ]
+  },
+  "poNumber": {
+    "value": "BC-3113",
+    "lines": [
+      9
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      24
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Classeurs à anneaux",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 8.97,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 8.97,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Chaise ergonomique",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 2,
+          "lines": [
+            16
+          ]
+        },
+        "unitPrice": {
+          "value": 541.81,
+          "lines": [
+            16
+          ]
+        },
+        "amount": {
+          "value": 1083.62,
+          "lines": [
+            16
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Café en grains 1 kg",
+          "lines": [
+            17
+          ]
+        },
+        "quantity": {
+          "value": 12,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 23.5,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 282,
+          "lines": [
+            17
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Entretien des bureaux",
+          "lines": [
+            18
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            18
+          ]
+        },
+        "unitPrice": {
+          "value": 209.31,
+          "lines": [
+            18
+          ]
+        },
+        "amount": {
+          "value": 209.31,
+          "lines": [
+            18
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Papier A4 (boîte de 5000)",
+          "lines": [
+            19
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            19
+          ]
+        },
+        "unitPrice": {
+          "value": 38.32,
+          "lines": [
+            19
+          ]
+        },
+        "amount": {
+          "value": 344.88,
+          "lines": [
+            19
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Câble HDMI 2 m",
+          "lines": [
+            20
+          ]
+        },
+        "quantity": {
+          "value": 5,
+          "lines": [
+            20
+          ]
+        },
+        "unitPrice": {
+          "value": 11.62,
+          "lines": [
+            20
+          ]
+        },
+        "amount": {
+          "value": 58.1,
+          "lines": [
+            20
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 1986.88,
+    "lines": [
+      21
+    ]
+  },
+  "gst": {
+    "value": 99.34,
+    "lines": [
+      22
+    ]
+  },
+  "qst": {
+    "value": 198.19,
+    "lines": [
+      23
+    ]
+  },
+  "total": {
+    "value": 2284.41,
+    "lines": [
+      24
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "expectedRoute": "failed",
+  "fields": {
+    "invoiceNumber": "F-2026-900",
+    "invoiceDate": "2026-11-13",
+    "dueDate": "2026-11-28",
+    "vendorName": "Imprimerie du Plateau",
+    "clientName": "Clinique vétérinaire des Cèdres",
+    "poNumber": null,
+    "currency": "CAD",
+    "lineItems": [
+      {
+        "description": "Classeurs à anneaux",
+        "quantity": 5,
+        "unitPrice": 8.41,
+        "amount": 42.05
+      },
+      {
+        "description": "Entretien des bureaux",
+        "quantity": 10,
+        "unitPrice": 283.48,
+        "amount": 2834.8
+      },
+      {
+        "description": "Papier A4 (boîte de 5000)",
+        "quantity": 1,
+        "unitPrice": 36.15,
+        "amount": 36.15
+      }
+    ],
+    "subtotal": 2913,
+    "gst": 145.65,
+    "qst": 290.57,
+    "total": 3449.22
+  }
+}

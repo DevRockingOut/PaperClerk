@@ -4,10 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@paperclerk/api": "workspace:*",
     "@paperclerk/core": "workspace:*",
-    "@paperclerk/usecases": "workspace:*"
+    "@paperclerk/usecases": "workspace:*",
+    "pdfkit": "^0.21.0"
+  },
+  "devDependencies": {
+    "@types/pdfkit": "^0.17.7"
   }
 }

@@ -1,0 +1,229 @@
+{
+  "invoiceNumber": {
+    "value": "F-2026-410",
+    "lines": [
+      9
+    ]
+  },
+  "invoiceDate": {
+    "value": "2026-11-08",
+    "lines": [
+      10
+    ]
+  },
+  "dueDate": {
+    "value": "2026-11-23",
+    "lines": [
+      11
+    ]
+  },
+  "vendorName": {
+    "value": "Café Ondine",
+    "lines": [
+      1
+    ]
+  },
+  "clientName": {
+    "value": "Studio Mile-End",
+    "lines": [
+      5
+    ]
+  },
+  "poNumber": {
+    "value": "BC-9189",
+    "lines": [
+      12
+    ]
+  },
+  "currency": {
+    "value": "CAD",
+    "lines": [
+      23
+    ]
+  },
+  "lineItems": {
+    "value": [
+      {
+        "description": {
+          "value": "Agrafeuse robuste",
+          "lines": [
+            14
+          ]
+        },
+        "quantity": {
+          "value": 10,
+          "lines": [
+            14
+          ]
+        },
+        "unitPrice": {
+          "value": 37.64,
+          "lines": [
+            14
+          ]
+        },
+        "amount": {
+          "value": 376.4,
+          "lines": [
+            14
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Papier A4 (boîte de 5000)",
+          "lines": [
+            15
+          ]
+        },
+        "quantity": {
+          "value": 11,
+          "lines": [
+            15
+          ]
+        },
+        "unitPrice": {
+          "value": 36.2,
+          "lines": [
+            15
+          ]
+        },
+        "amount": {
+          "value": 398.2,
+          "lines": [
+            15
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Chaise ergonomique",
+          "lines": [
+            16
+          ]
+        },
+        "quantity": {
+          "value": 8,
+          "lines": [
+            16
+          ]
+        },
+        "unitPrice": {
+          "value": 461.04,
+          "lines": [
+            16
+          ]
+        },
+        "amount": {
+          "value": 3688.32,
+          "lines": [
+            16
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Classeurs à anneaux",
+          "lines": [
+            17
+          ]
+        },
+        "quantity": {
+          "value": 1,
+          "lines": [
+            17
+          ]
+        },
+        "unitPrice": {
+          "value": 8.46,
+          "lines": [
+            17
+          ]
+        },
+        "amount": {
+          "value": 8.46,
+          "lines": [
+            17
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Écran 27 pouces",
+          "lines": [
+            18
+          ]
+        },
+        "quantity": {
+          "value": 5,
+          "lines": [
+            18
+          ]
+        },
+        "unitPrice": {
+          "value": 472.98,
+          "lines": [
+            18
+          ]
+        },
+        "amount": {
+          "value": 2364.9,
+          "lines": [
+            18
+          ]
+        }
+      },
+      {
+        "description": {
+          "value": "Café en grains 1 kg",
+          "lines": [
+            19
+          ]
+        },
+        "quantity": {
+          "value": 9,
+          "lines": [
+            19
+          ]
+        },
+        "unitPrice": {
+          "value": 31.09,
+          "lines": [
+            19
+          ]
+        },
+        "amount": {
+          "value": 279.81,
+          "lines": [
+            19
+          ]
+        }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": {
+    "value": 7116.09,
+    "lines": [
+      20
+    ]
+  },
+  "gst": {
+    "value": 355.8,
+    "lines": [
+      21
+    ]
+  },
+  "qst": {
+    "value": 709.83,
+    "lines": [
+      22
+    ]
+  },
+  "total": {
+    "value": 8181.72,
+    "lines": [
+      23
+    ]
+  }
+}
