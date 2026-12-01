@@ -1,1 +1,26 @@
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
+
+/* Warm paper palette: cream surfaces, navy ink, amber accent. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #f6f2eb;
+  --color-sidebar: #faf7f1;
+  --color-surface: #fffdf8;
+  --color-well: #f1ece2;
+  --color-line: #ebe5d9;
+  --color-line-strong: #ddd5c5;
+
+  --color-ink: #1d2433;
+  --color-muted: #5d6573;
+  --color-subtle: #8a909b;
+
+  --color-accent: #f2b43a;
+  --color-accent-soft: #fbedcc;
+  --color-accent-ink: #8a5a10;
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+}

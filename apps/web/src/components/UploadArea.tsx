@@ -1,18 +1,16 @@
+import { FileUp } from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
-import { useUpload, useUseCases } from "../api/hooks";
+import { useUpload } from "../api/hooks";
 import { ErrorMessage } from "./ErrorMessage";
 
 // The formats the API can read into numbered lines.
 const ACCEPTED = ".pdf,.txt,.eml";
 
-export function UploadArea() {
-  const useCases = useUseCases();
+/** Drop zone for one use case; the page owns the use-case picker. */
+export function UploadArea({ useCase }: { useCase: string | undefined }) {
   const upload = useUpload();
-  const [chosen, setChosen] = useState<string>();
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-
-  const useCase = chosen ?? useCases.data?.[0]?.name;
 
   async function send(files: FileList | null) {
     if (!files || !useCase) return;
@@ -30,26 +28,7 @@ export function UploadArea() {
   }
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center gap-2 text-sm">
-        <label htmlFor="use-case" className="text-slate-600">
-          Use case
-        </label>
-        <select
-          id="use-case"
-          className="rounded-md border border-slate-300 bg-white px-2 py-1"
-          value={useCase ?? ""}
-          onChange={(event) => {
-            setChosen(event.target.value);
-          }}
-        >
-          {useCases.data?.map(({ name }) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className="space-y-3">
       <button
         type="button"
         disabled={!useCase || upload.isPending}
@@ -62,14 +41,21 @@ export function UploadArea() {
           setDragging(false);
         }}
         onDrop={onDrop}
-        className={`flex w-full flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-10 text-sm transition-colors ${
-          dragging ? "border-blue-400 bg-blue-50" : "border-slate-300 bg-white hover:bg-slate-50"
+        className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-9 transition-colors disabled:cursor-not-allowed ${
+          dragging
+            ? "border-accent bg-accent-soft/50"
+            : "border-line-strong bg-surface hover:bg-sidebar"
         }`}
       >
-        <span className="font-medium">
-          {upload.isPending ? "Uploading…" : "Drop documents here or click to choose"}
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-well text-muted">
+          <FileUp className="h-5 w-5" strokeWidth={1.75} />
         </span>
-        <span className="mt-1 text-slate-500">PDF, TXT or EML, up to 10 MB</span>
+        <span className="mt-3 font-semibold">
+          {upload.isPending ? "Uploading…" : "Upload a document to extract its fields"}
+        </span>
+        <span className="mt-1 text-sm text-muted">
+          PDF, TXT or EML, up to 10 MB · read as <strong>{useCase ?? "…"}</strong>
+        </span>
       </button>
       <input
         ref={input}
@@ -80,7 +66,6 @@ export function UploadArea() {
         onChange={(event) => void send(event.target.files)}
       />
       {upload.error && <ErrorMessage error={upload.error} />}
-      {useCases.error && <ErrorMessage error={useCases.error} />}
-    </section>
+    </div>
   );
 }

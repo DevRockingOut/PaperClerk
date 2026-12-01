@@ -20,6 +20,8 @@ export interface DocumentDto {
   useCase: string;
   status: DocumentStatus;
   confidence: number | null;
+  /** The model that read the document ("fake" for saved sample answers); null until it's read. */
+  model: string | null;
   createdAt: Date;
 }
 
@@ -50,9 +52,12 @@ export interface DocumentDetailDto {
   review: ReviewDto | null;
 }
 
-export function toDocumentDto(document: Document): DocumentDto {
+export function toDocumentDto(
+  document: Document & { extraction?: { model: string } | null },
+): DocumentDto {
   const { id, filename, mimeType, useCase, status, confidence, createdAt } = document;
-  return { id, filename, mimeType, useCase, status, confidence, createdAt };
+  const model = document.extraction?.model ?? null;
+  return { id, filename, mimeType, useCase, status, confidence, model, createdAt };
 }
 
 export function toExtractionDto(extraction: Extraction): ExtractionDto {

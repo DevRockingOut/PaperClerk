@@ -1,10 +1,28 @@
-import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  Check,
+  CircleCheck,
+  CircleX,
+  FileText,
+  PencilLine,
+  TriangleAlert,
+  X,
+} from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useDocument, useReview, useUseCases } from "../api/hooks";
-import type { DocumentDetail, Extraction, FieldSpec, UseCaseInfo } from "../api/types";
+import type {
+  DocumentDetail,
+  DocumentStatus,
+  Extraction,
+  FieldSpec,
+  UseCaseInfo,
+} from "../api/types";
+import { DemoDataBadge, FAKE_MODEL } from "../components/DemoDataBadge";
 import { ErrorMessage } from "../components/ErrorMessage";
-import { StatusBadge } from "../components/StatusBadge";
-import { formatConfidence, formatDateTime, formatMs, formatUsd } from "../lib/format";
+import { STATUS_TONES, StatusBadge } from "../components/StatusBadge";
+import { Button, Card, Spinner } from "../components/ui";
+import { formatDateTime, formatMs, formatPercent, formatUsd } from "../lib/format";
 import {
   cellPath,
   changedFields,
@@ -12,6 +30,7 @@ import {
   fieldIssues,
   parseFormValues,
   plainValues,
+  rowPath,
   toFormValues,
   type FieldPath,
   type FormValues,
@@ -20,6 +39,9 @@ import {
 
 const REVIEWABLE = new Set(["auto_approved", "needs_review", "failed"]);
 
+const INPUT =
+  "rounded-lg border bg-white px-2.5 py-1.5 focus:ring-2 focus:ring-accent/50 focus:outline-none disabled:bg-sidebar disabled:text-muted";
+
 export function ReviewPage() {
   const { id = "" } = useParams();
   const detail = useDocument(id);
@@ -27,11 +49,11 @@ export function ReviewPage() {
 
   const error = detail.error ?? useCases.error;
   if (error) return <ErrorMessage error={error} />;
-  if (!detail.data || !useCases.data) return <p className="text-sm text-slate-500">Loading…</p>;
+  if (!detail.data || !useCases.data) return <Spinner />;
 
   const { document } = detail.data;
   const useCase = useCases.data.find((u) => u.name === document.useCase);
-  if (!useCase) return <ErrorMessage error={`Unknown use case "${document.useCase}"`} />;
+  if (!useCase) return <ErrorMessage error={`Unknown document type "${document.useCase}"`} />;
 
   // Keyed by status so the form restarts from the saved values after a review.
   return <ReviewView key={`${id}:${document.status}`} detail={detail.data} useCase={useCase} />;
@@ -54,162 +76,347 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
   const highlighted = selected && extraction ? citedLines(extraction.fields, selected) : [];
 
   return (
-    <div className="space-y-4">
-      <Link to="/" className="text-sm text-blue-700 hover:underline">
-        ← Inbox
-      </Link>
-      <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{document.filename}</h1>
-        <StatusBadge status={document.status} />
-        <span className="text-sm text-slate-600">
-          {document.useCase} · confidence {formatConfidence(document.confidence)}
-        </span>
+    <div className="space-y-6">
+      {/* No panel: the header sits on the page; checks live in the fields card,
+          next to the values they're about. */}
+      <header className="space-y-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent-ink"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Inbox
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+          <div className="min-w-0 space-y-6">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-well text-muted">
+                <FileText className="h-6 w-6" strokeWidth={1.75} />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="truncate text-[28px] leading-tight font-semibold tracking-tight">
+                    {document.filename}
+                  </h1>
+                  <StatusBadge status={document.status} />
+                  {extraction?.model === FAKE_MODEL && (
+                    <DemoDataBadge>
+                      No API key was set, so this document was read from a saved sample answer, not
+                      by a live AI model.
+                    </DemoDataBadge>
+                  )}
+                </div>
+                <p className="text-sm text-muted">
+                  Read as <span className="font-medium text-ink">{document.useCase}</span> ·
+                  uploaded {formatDateTime(document.createdAt)}
+                  {review && (
+                    <>
+                      {" · "}
+                      <span className="font-medium text-ink">
+                        {review.action === "approve" ? "approved" : "rejected"}
+                      </span>{" "}
+                      {formatDateTime(review.createdAt)}
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+            {extraction && <ExtractionFacts extraction={extraction} />}
+          </div>
+          <ConfidenceMeter
+            confidence={document.confidence}
+            threshold={useCase.autoApproveAbove}
+            status={document.status}
+          />
+        </div>
       </header>
-      {extraction && <ExtractionInfo extraction={extraction} />}
-      {review && (
-        <p className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm">
-          {review.action === "approve" ? "Approved" : "Rejected"} on{" "}
-          {formatDateTime(review.createdAt)}
-        </p>
-      )}
       {document.status === "processing" && (
-        <p className="text-sm text-slate-500">Extracting… this page updates by itself.</p>
+        <Spinner>Extracting… this page updates by itself.</Spinner>
       )}
       {document.status === "failed" && !extraction && (
         <ErrorMessage error="Processing failed before any extraction. Fill the fields by hand, or reject." />
       )}
-      {extraction && <ChecksList extraction={extraction} />}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <DocumentLines lines={lines} highlighted={highlighted} />
-        <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-          <FieldsForm
-            fields={useCase.fields}
-            form={form}
-            setForm={setForm}
-            extraction={extraction}
-            issues={issues}
-            errors={errors}
-            selected={selected}
-            onSelect={setSelected}
-            disabled={!editable || reviewMutation.isPending}
-          />
-          {editable && (
-            <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-              <button
-                type="button"
-                disabled={dirty || reviewMutation.isPending}
-                title={dirty ? "You changed fields: use Fix and approve" : undefined}
-                onClick={() => {
-                  reviewMutation.mutate({ action: "approve" });
-                }}
-                className="rounded-md bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-40"
-              >
-                Approve
-              </button>
-              <button
-                type="button"
-                disabled={!dirty || errors.size > 0 || reviewMutation.isPending}
-                onClick={() => {
-                  reviewMutation.mutate({ action: "approve", fields: changes });
-                }}
-                className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40"
-              >
-                Fix and approve
-              </button>
-              <button
-                type="button"
-                disabled={reviewMutation.isPending}
-                onClick={() => {
-                  reviewMutation.mutate({ action: "reject" });
-                }}
-                className="ml-auto rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-40"
-              >
-                Reject
-              </button>
-            </div>
-          )}
-          {reviewMutation.error && <ErrorMessage error={reviewMutation.error} />}
-        </section>
+        <Card
+          title="Extracted fields"
+          actions={extraction && <ChecksSummary extraction={extraction} />}
+          className="self-start"
+        >
+          {extraction && <FailedChecks extraction={extraction} />}
+          <div className="space-y-4 p-4">
+            <FieldsForm
+              fields={useCase.fields}
+              form={form}
+              setForm={setForm}
+              extraction={extraction}
+              issues={issues}
+              errors={errors}
+              onSelect={setSelected}
+              disabled={!editable || reviewMutation.isPending}
+            />
+            {editable && (
+              <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+                <Button
+                  variant="primary"
+                  icon={Check}
+                  disabled={dirty || reviewMutation.isPending}
+                  title={dirty ? "You changed fields: use Fix and approve" : undefined}
+                  onClick={() => {
+                    reviewMutation.mutate({ action: "approve" });
+                  }}
+                >
+                  Approve
+                </Button>
+                <Button
+                  icon={PencilLine}
+                  disabled={!dirty || errors.size > 0 || reviewMutation.isPending}
+                  onClick={() => {
+                    reviewMutation.mutate({ action: "approve", fields: changes });
+                  }}
+                >
+                  Fix and approve
+                </Button>
+                <Button
+                  variant="danger"
+                  icon={X}
+                  className="ml-auto"
+                  disabled={reviewMutation.isPending}
+                  onClick={() => {
+                    reviewMutation.mutate({ action: "reject" });
+                  }}
+                >
+                  Reject
+                </Button>
+              </div>
+            )}
+            {reviewMutation.error && <ErrorMessage error={reviewMutation.error} />}
+          </div>
+        </Card>
       </div>
     </div>
   );
 }
 
-function ExtractionInfo({ extraction }: { extraction: Extraction }) {
-  const { model, promptVersion, usage, latencyMs, attempts } = extraction;
+const RING_RADIUS = 28;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+/**
+ * The score as a ring with the percentage inside, and a dot on the ring at the
+ * use case's auto-approve threshold, so "how far from auto-approval" reads at a glance.
+ */
+function ConfidenceMeter({
+  confidence,
+  threshold,
+  status,
+}: {
+  confidence: number | null;
+  threshold: number;
+  status: DocumentStatus;
+}) {
+  // Same colors as the status badge beside the filename.
+  const tone = STATUS_TONES[status];
+  // SVG angles start at 3 o'clock; the ring is rotated to start at 12.
+  const angle = threshold * 2 * Math.PI;
+  const center = RING_RADIUS + 6;
+
   return (
-    <p className="text-xs text-slate-500">
-      {model} · prompt {promptVersion} · {attempts} attempt{attempts === 1 ? "" : "s"} ·{" "}
-      {formatMs(latencyMs)} · {formatUsd(usage.costUsd)} ({usage.inputTokens} in /{" "}
-      {usage.outputTokens} out tokens)
-    </p>
+    <div className="flex items-center gap-4">
+      <div className="relative h-[68px] w-[68px] shrink-0">
+        <svg viewBox={`0 0 ${String(center * 2)} ${String(center * 2)}`} className="-rotate-90">
+          <circle
+            cx={center}
+            cy={center}
+            r={RING_RADIUS}
+            fill="none"
+            strokeWidth="6"
+            className={tone.track}
+          />
+          <circle
+            cx={center}
+            cy={center}
+            r={RING_RADIUS}
+            fill="none"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={RING_LENGTH}
+            strokeDashoffset={RING_LENGTH * (1 - (confidence ?? 0))}
+            className={tone.stroke}
+          />
+          <circle
+            cx={center + RING_RADIUS * Math.cos(angle)}
+            cy={center + RING_RADIUS * Math.sin(angle)}
+            r="2.5"
+            className="fill-ink/50"
+          />
+        </svg>
+        <span
+          className={`absolute inset-0 flex items-center justify-center text-[17px] font-semibold tabular-nums ${tone.text}`}
+        >
+          {formatPercent(confidence)}
+        </span>
+      </div>
+      {/* The score comes from the checks, not from the model's opinion of itself. */}
+      <div className="leading-snug">
+        <div className="font-medium">Confidence</div>
+        <div className="text-sm text-muted">that the extracted data is correct</div>
+        <div className="mt-0.5 text-xs text-subtle">
+          Auto-approves at {formatPercent(threshold)}
+        </div>
+      </div>
+    </div>
   );
 }
 
-function ChecksList({ extraction }: { extraction: Extraction }) {
-  const failed = extraction.checks.filter((check) => !check.pass);
-  const passed = extraction.checks.length - failed.length;
+/** How the extraction ran, as labelled values instead of one dense line. */
+function ExtractionFacts({ extraction }: { extraction: Extraction }) {
+  const { model, promptVersion, usage, latencyMs, attempts } = extraction;
+  const facts = [
+    { label: "Model", value: model },
+    { label: "Prompt", value: promptVersion },
+    { label: "Time", value: formatMs(latencyMs) },
+    { label: "Cost", value: formatUsd(usage.costUsd) },
+    {
+      label: "Tokens",
+      value: `${usage.inputTokens.toLocaleString()} in · ${usage.outputTokens.toLocaleString()} out`,
+    },
+    { label: "Attempts", value: String(attempts) },
+  ];
+  return (
+    <dl className="flex flex-wrap gap-x-8 gap-y-3">
+      {facts.map(({ label, value }) => (
+        <div key={label}>
+          <dt className="text-[11px] font-semibold tracking-[0.08em] text-subtle uppercase">
+            {label}
+          </dt>
+          <dd className="mt-0.5 text-sm font-medium tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Compact counts for the fields card's header. */
+function ChecksSummary({ extraction }: { extraction: Extraction }) {
+  const passed = extraction.checks.filter((check) => check.pass).length;
   const citationProblems = extraction.citationIssues.length;
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
-      <p className="text-slate-600">
-        {passed} of {extraction.checks.length} checks passed
-        {citationProblems > 0 &&
-          ` · ${String(citationProblems)} citation problem${citationProblems === 1 ? "" : "s"}`}
-      </p>
-      {failed.length > 0 && (
-        <ul className="mt-2 space-y-1">
-          {failed.map((check) => (
-            <li key={check.id} className="flex gap-2">
-              <span
-                className={`h-fit rounded px-1.5 py-0.5 text-xs ${
-                  check.severity === "error"
-                    ? "bg-red-100 text-red-800"
-                    : "bg-amber-100 text-amber-800"
-                }`}
-              >
-                {check.severity}
-              </span>
-              <span>
-                <code>{check.id}</code>: {check.detail}
-              </span>
-            </li>
-          ))}
-        </ul>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+      <span className="flex items-center gap-1.5 text-muted">
+        <CircleCheck className="h-3.5 w-3.5 text-green-600" />
+        <span>
+          <span className="font-semibold text-ink">
+            {passed}/{extraction.checks.length}
+          </span>{" "}
+          checks passed
+        </span>
+      </span>
+      {citationProblems > 0 && (
+        // "Citation" is jargon; say what it means for the person reviewing.
+        <span
+          className="flex cursor-help items-center gap-1.5 text-muted"
+          title="The value couldn't be found on the document line it came from. These fields are highlighted in amber."
+        >
+          <TriangleAlert className="h-3.5 w-3.5 text-accent" />
+          <span>
+            <span className="font-semibold text-ink">{citationProblems}</span> unverified value
+            {citationProblems === 1 ? "" : "s"}
+          </span>
+        </span>
       )}
-    </section>
+    </div>
+  );
+}
+
+/** One full-width strip per failed check, at the top of the fields card. */
+function FailedChecks({ extraction }: { extraction: Extraction }) {
+  const failed = extraction.checks.filter((check) => !check.pass);
+  if (failed.length === 0) return null;
+  return (
+    <ul className="divide-y divide-white/60 border-b border-line text-sm">
+      {failed.map((check) => {
+        const isError = check.severity === "error";
+        const Icon = isError ? CircleX : TriangleAlert;
+        return (
+          <li
+            key={check.id}
+            className={`flex items-center gap-2.5 px-5 py-2.5 ${
+              isError ? "bg-red-100 text-red-800" : "bg-accent-soft text-accent-ink"
+            }`}
+          >
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="font-semibold">{isError ? "Error" : "Warning"}</span>
+            {/* As written: details often start with a field name ("poNumber is…"). */}
+            {/* No rule id here: it's for developers; the Document types page lists them. */}
+            <span className="min-w-0 flex-1">{check.detail}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
 function DocumentLines({ lines, highlighted }: { lines: string[]; highlighted: number[] }) {
   const first = highlighted[0];
+  const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    if (first === undefined) return;
-    window.document
-      .getElementById(`line-${String(first)}`)
-      ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    const container = list.current;
+    const line = first === undefined ? null : container?.children[first - 1];
+    if (!container || !(line instanceof HTMLElement)) return;
+    // Scroll only this panel: scrollIntoView would also move the page under the
+    // field being edited.
+    const top = line.offsetTop - container.clientHeight / 2 + line.clientHeight / 2;
+    container.scrollTo({ top, behavior: "smooth" });
   }, [first]);
 
+  // Side by side (lg), the wrapper stretches to the row, whose height comes from
+  // the fields card alone because this card is taken out of the flow. The card
+  // then grows with its lines up to that height and scrolls beyond it.
   return (
-    <section className="max-h-[75vh] overflow-auto rounded-lg border border-slate-200 bg-white py-2 font-mono text-xs">
-      <ol>
-        {lines.map((line, index) => {
-          const number = index + 1;
-          const isHighlighted = highlighted.includes(number);
-          return (
-            <li
-              key={number}
-              id={`line-${String(number)}`}
-              className={`flex gap-3 px-3 py-0.5 ${isHighlighted ? "bg-blue-100" : ""}`}
-            >
-              <span className="w-8 shrink-0 text-right text-slate-400 select-none">{number}</span>
-              <span className="whitespace-pre-wrap">{line}</span>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+    <div className="relative">
+      <Card
+        title="Document lines"
+        actions={<span className="text-xs text-subtle">{lines.length} lines</span>}
+        className="flex flex-col overflow-hidden lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full"
+      >
+        <ol
+          ref={list}
+          className="relative max-h-[75vh] min-h-0 flex-1 overflow-auto text-[13px] lg:max-h-none"
+        >
+          {lines.map((line, index) => {
+            const number = index + 1;
+            const isHighlighted = highlighted.includes(number);
+            return (
+              <li
+                key={number}
+                className={`grid grid-cols-[3.25rem_1fr] transition-colors ${
+                  isHighlighted ? "bg-accent-soft" : "hover:bg-well/50"
+                }`}
+              >
+                {/* Gutter: the numbers fields cite, so they stay easy to scan. */}
+                <span
+                  className={`border-r py-1 pr-3 text-right font-mono text-xs leading-6 tabular-nums select-none ${
+                    isHighlighted
+                      ? "border-accent bg-accent/25 font-semibold text-accent-ink"
+                      : "border-line bg-sidebar text-subtle"
+                  }`}
+                >
+                  {number}
+                </span>
+                <span
+                  className={`px-4 py-1 leading-6 break-words whitespace-pre-wrap ${
+                    isHighlighted ? "font-medium" : ""
+                  }`}
+                >
+                  {line}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </Card>
+    </div>
   );
 }
 
@@ -220,7 +427,6 @@ interface FieldsFormProps {
   extraction: Extraction | null;
   issues: Map<FieldPath, string[]>;
   errors: Map<FieldPath, string>;
-  selected: FieldPath | null;
   onSelect: (path: FieldPath) => void;
   disabled: boolean;
 }
@@ -243,7 +449,7 @@ function FieldsForm(props: FieldsFormProps) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-1.5">
       {fields.map((field) => {
         const value = form[field.name];
         return field.kind === "items" ? (
@@ -279,7 +485,6 @@ function ScalarField({
   extraction,
   issues,
   errors,
-  selected,
   onSelect,
   disabled,
 }: FieldsFormProps & {
@@ -295,12 +500,12 @@ function ScalarField({
 
   return (
     <div
-      className={`rounded-md border p-2 ${
-        flagged ? "border-amber-300 bg-amber-50" : "border-transparent"
-      } ${selected === path ? "ring-2 ring-blue-300" : ""}`}
+      className={`rounded-lg border px-2.5 py-2 ${
+        flagged ? "border-accent bg-accent-soft/50" : "border-transparent"
+      }`}
     >
       <label className="flex items-center gap-3 text-sm">
-        <span className="w-32 shrink-0 font-medium text-slate-700">{field.name}</span>
+        <span className="w-32 shrink-0 font-medium">{field.label}</span>
         <input
           type={field.kind === "date" ? "date" : "text"}
           inputMode={field.kind === "number" ? "decimal" : undefined}
@@ -312,29 +517,33 @@ function ScalarField({
           onChange={(event) => {
             onChange(field.name, event.target.value);
           }}
-          className={`min-w-0 flex-1 rounded border bg-white px-2 py-1 disabled:bg-slate-50 ${
-            error ? "border-red-400" : "border-slate-300"
-          }`}
+          className={`min-w-0 flex-1 ${INPUT} ${error ? "border-red-400" : "border-line-strong"}`}
         />
         <button
           type="button"
           onClick={() => {
             onSelect(path);
           }}
-          className="w-20 shrink-0 text-right text-xs text-slate-500 hover:text-blue-700"
+          className="w-14 shrink-0 text-right text-xs text-subtle hover:text-accent-ink"
         >
           {lineLabel(lines)}
         </button>
       </label>
       {error && <p className="mt-1 ml-35 text-xs text-red-700">{error}</p>}
       {messages.map((message) => (
-        <p key={message} className="mt-1 ml-35 text-xs text-amber-800">
+        <p key={message} className="mt-1 ml-35 text-xs text-accent-ink">
           {message}
         </p>
       ))}
     </div>
   );
 }
+
+const ITEM_COLUMN: Record<"text" | "number" | "date", string> = {
+  text: "minmax(8rem,1fr)",
+  number: "5.5rem",
+  date: "9.5rem",
+};
 
 function ItemsField({
   field,
@@ -343,7 +552,6 @@ function ItemsField({
   extraction,
   issues,
   errors,
-  selected,
   onSelect,
   disabled,
 }: FieldsFormProps & {
@@ -358,70 +566,87 @@ function ItemsField({
 
   return (
     <div
-      className={`rounded-md border p-2 ${
-        messages.length > 0 ? "border-amber-300 bg-amber-50" : "border-transparent"
+      className={`rounded-lg border px-2.5 py-2 ${
+        messages.length > 0 ? "border-accent bg-accent-soft/50" : "border-transparent"
       }`}
     >
-      <div className="mb-1 text-sm font-medium text-slate-700">{field.name}</div>
+      <div className="mb-[13px] text-sm font-medium">{field.label}</div>
       {rows.length === 0 ? (
-        <p className="text-xs text-slate-500">No items extracted.</p>
+        <p className="text-sm text-muted">No items extracted.</p>
       ) : (
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="text-left text-slate-500">
-              {field.itemFields.map((item) => (
-                <th
-                  key={item.name}
-                  // Descriptions need room; numbers and dates are short.
-                  className={`px-1 font-normal ${item.kind === "text" ? "w-2/5" : ""}`}
-                >
-                  {item.name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={index}>
+        <div
+          role="table"
+          className="grid items-center gap-x-3 gap-y-2 text-sm"
+          // Numbers and dates get fixed widths sized to their content so the
+          // text columns (descriptions) take all the remaining room. The last
+          // column must equal ScalarField's line-label width (w-14) so the
+          // table's right edge lines up with the inputs above and below.
+          style={{
+            gridTemplateColumns: `${field.itemFields.map((item) => ITEM_COLUMN[item.kind]).join(" ")} 3.5rem`,
+          }}
+        >
+          {field.itemFields.map((item) => (
+            <div
+              key={item.name}
+              role="columnheader"
+              className={`truncate px-2 text-xs text-muted ${item.kind === "number" ? "text-right" : ""}`}
+            >
+              {item.label}
+            </div>
+          ))}
+          <div role="columnheader" />
+          {rows.map((row, index) => {
+            const itemPath = rowPath(field.name, index);
+            const rowLines = extraction ? citedLines(extraction.fields, itemPath) : [];
+            return (
+              <Fragment key={index}>
                 {field.itemFields.map((item) => {
                   const path = cellPath(field.name, index, item.name);
                   const cellMessages = issues.get(path) ?? [];
                   const error = errors.get(path);
-                  const lines = extraction ? citedLines(extraction.fields, path) : [];
                   return (
-                    <td key={item.name} className="p-1 align-top">
-                      <input
-                        type={item.kind === "date" ? "date" : "text"}
-                        inputMode={item.kind === "number" ? "decimal" : undefined}
-                        value={row[item.name] ?? ""}
-                        disabled={disabled}
-                        title={[lineLabel(lines), ...cellMessages, error ?? ""]
-                          .filter(Boolean)
-                          .join("\n")}
-                        onFocus={() => {
-                          onSelect(path);
-                        }}
-                        onChange={(event) => {
-                          onChange(field.name, index, item.name, event.target.value);
-                        }}
-                        className={`w-full rounded border px-1.5 py-1 disabled:bg-slate-50 ${
-                          error
-                            ? "border-red-400 bg-white"
-                            : cellMessages.length > 0
-                              ? "border-amber-400 bg-amber-50"
-                              : "border-slate-300 bg-white"
-                        } ${selected === path ? "ring-2 ring-blue-300" : ""}`}
-                      />
-                    </td>
+                    <input
+                      key={item.name}
+                      aria-label={`${field.label} ${String(index + 1)} ${item.label}`}
+                      type={item.kind === "date" ? "date" : "text"}
+                      inputMode={item.kind === "number" ? "decimal" : undefined}
+                      value={row[item.name] ?? ""}
+                      disabled={disabled}
+                      title={[...cellMessages, error ?? ""].filter(Boolean).join("\n") || undefined}
+                      onFocus={() => {
+                        onSelect(path);
+                      }}
+                      onChange={(event) => {
+                        onChange(field.name, index, item.name, event.target.value);
+                      }}
+                      className={`w-full min-w-0 ${INPUT} px-2 ${
+                        item.kind === "number" ? "text-right tabular-nums" : ""
+                      } ${
+                        error
+                          ? "border-red-400"
+                          : cellMessages.length > 0
+                            ? "border-accent bg-accent-soft/40"
+                            : "border-line-strong"
+                      }`}
+                    />
                   );
                 })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(itemPath);
+                  }}
+                  className="text-right text-xs text-subtle hover:text-accent-ink"
+                >
+                  {lineLabel(rowLines)}
+                </button>
+              </Fragment>
+            );
+          })}
+        </div>
       )}
       {messages.map((message) => (
-        <p key={message} className="mt-1 text-xs text-amber-800">
+        <p key={message} className="mt-1 text-xs text-accent-ink">
           {message}
         </p>
       ))}

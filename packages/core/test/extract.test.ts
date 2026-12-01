@@ -17,7 +17,7 @@ const schema = z.object({
 type Bill = z.infer<typeof schema>;
 const rules: Rule<Bill>[] = [
   required("vendor"),
-  sumEquals("total", (d) => [d.subtotal, d.tax ?? 0]),
+  sumEquals("total", (d) => [d.subtotal, d.tax ?? 0], "subtotal + tax"),
 ];
 const useCase = defineUseCase({ name: "bill", schema, rules });
 

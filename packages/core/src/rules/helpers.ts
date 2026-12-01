@@ -1,5 +1,5 @@
 import { amountsEqual } from "../normalize/numbers";
-import type { CheckOutcome, Rule } from "./engine";
+import { inSentence, type CheckOutcome, type Rule } from "./engine";
 
 type Amount = number | null | undefined;
 
@@ -42,6 +42,7 @@ export function required<T>(field: NoInfer<keyof T & string>): Rule<T> {
   return {
     id: `required:${field}`,
     severity: "error",
+    describe: (label) => `${label(field)} is present`,
     check: (data) =>
       isMissing(data[field]) ? fail(`${field} is missing`) : pass(`${field} is present`),
   };
@@ -51,14 +52,18 @@ export function required<T>(field: NoInfer<keyof T & string>): Rule<T> {
  * Error when `field` doesn't equal the sum of `terms` (±0.01).
  * Skipped when the total, or any term, is missing; callers write
  * `d.gst ?? 0` for terms that may legitimately be absent.
+ * `termsLabel` names what is added up ("subtotal + GST + QST") so the
+ * message tells a reviewer which numbers disagree.
  */
 export function sumEquals<T>(
   field: NoInfer<NumberKey<T>>,
   terms: (data: NoInfer<T>) => Amount[],
+  termsLabel: string,
 ): Rule<T> {
   return {
     id: `sumEquals:${field}`,
     severity: "error",
+    describe: (label) => `${label(field)} equals the sum of ${termsLabel}`,
     check: (data) => {
       const total = data[field] as Amount;
       const values = terms(data);
@@ -67,8 +72,8 @@ export function sumEquals<T>(
       if (values.some((v) => v == null)) return skipped("a term");
       const sum = (values as number[]).reduce((a, b) => a + b, 0);
       return amountsEqual(sum, total)
-        ? pass(`${field} ${money(total)} equals the sum ${money(sum)}`)
-        : fail(`${field} is ${money(total)} but the sum is ${money(sum)}`);
+        ? pass(`${field} ${money(total)} equals ${termsLabel}`)
+        : fail(`${field} is ${money(total)}, but ${termsLabel} add up to ${money(sum)}`);
     },
   };
 }
@@ -83,6 +88,7 @@ export function taxRate<T>(
   return {
     id: `taxRate:${taxField}`,
     severity: "error",
+    describe: (label) => `${label(taxField)} is ${percent} of the ${inSentence(label(baseField))}`,
     check: (data) => {
       const tax = data[taxField] as Amount;
       const base = data[baseField] as Amount;
@@ -114,6 +120,7 @@ export function validDate<T>(field: NoInfer<StringKey<T>>): Rule<T> {
   return {
     id: `validDate:${field}`,
     severity: "warning",
+    describe: (label) => `${label(field)} is not in the future or more than a year old`,
     check: (data) => {
       const value = data[field] as string | null | undefined;
       if (isMissing(value)) return skipped(field);
@@ -137,6 +144,7 @@ export function lineItemAmounts<T>(items: (data: NoInfer<T>) => LineItemAmounts[
   return {
     id: "lineItemAmounts",
     severity: "warning",
+    describe: () => "Each line item's quantity × unit price equals its amount",
     check: (data) => {
       const wrong = items(data).flatMap((item, index) => {
         const { quantity, unitPrice, amount } = item;

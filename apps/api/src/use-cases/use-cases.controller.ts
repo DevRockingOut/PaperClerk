@@ -1,12 +1,12 @@
 import { Controller, Get, Inject } from "@nestjs/common";
-import type { FieldSpec, Severity } from "@paperclerk/core";
+import { describeRules, type FieldSpec, type RuleInfo } from "@paperclerk/core";
 import { UseCasesService } from "./use-cases.service";
 
 export interface UseCaseDto {
   name: string;
   autoApproveAbove: number;
   fields: FieldSpec[];
-  rules: { id: string; severity: Severity }[];
+  rules: RuleInfo[];
 }
 
 @Controller("use-cases")
@@ -19,7 +19,7 @@ export class UseCasesController {
       name: useCase.name,
       autoApproveAbove: useCase.autoApproveAbove,
       fields: useCase.fields,
-      rules: useCase.rules.map(({ id, severity }) => ({ id, severity })),
+      rules: describeRules(useCase),
     }));
   }
 }

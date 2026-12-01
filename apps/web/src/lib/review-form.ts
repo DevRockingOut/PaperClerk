@@ -3,7 +3,10 @@
 // what the API returns; every real check runs again on the server.
 import type { Extraction, ExtractedFields, FieldSpec } from "../api/types";
 
-/** A scalar field ("total") or a line-item cell ("lineItems[2].amount"), as citation issues name them. */
+/**
+ * A scalar field ("total"), a line-item cell ("lineItems[2].amount"), as
+ * citation issues name them, or a whole line item ("lineItems[2]").
+ */
 export type FieldPath = string;
 
 export function cellPath(field: string, index: number, itemField: string): FieldPath {
@@ -36,22 +39,32 @@ export function fieldIssues(
   for (const check of extraction.checks) {
     if (check.pass) continue;
     const field = checkField(check.id, fieldNames);
-    if (field !== null) add(field, `${check.id}: ${check.detail}`);
+    // The detail alone: rule ids are for developers, not reviewers.
+    if (field !== null) add(field, check.detail);
   }
   return issues;
 }
 
 /** The lines a field or cell cites; [] when nothing was extracted for it. */
 export function citedLines(fields: ExtractedFields, path: FieldPath): number[] {
-  const match = /^(\w+)\[(\d+)\]\.(\w+)$/.exec(path);
+  const match = /^(\w+)\[(\d+)\](?:\.(\w+))?$/.exec(path);
   if (!match) {
     const field = fields[path];
     return field && !Array.isArray(field.value) ? field.lines : [];
   }
-  const [, name = "", index = "", itemField = ""] = match;
+  const [, name = "", index = "", itemField] = match;
   const field = fields[name];
   if (!field || !Array.isArray(field.value)) return [];
-  return field.value[Number(index)]?.[itemField]?.lines ?? [];
+  const item = field.value[Number(index)];
+  if (!item) return [];
+  if (itemField !== undefined) return item[itemField]?.lines ?? [];
+  // A whole line item ("lineItems[2]"): every line its cells cite.
+  const lines = new Set(Object.values(item).flatMap((cell) => cell.lines));
+  return [...lines].sort((a, b) => a - b);
+}
+
+export function rowPath(field: string, index: number): FieldPath {
+  return `${field}[${String(index)}]`;
 }
 
 /** Extracted values without their citations. */

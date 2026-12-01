@@ -116,7 +116,7 @@ describe("invoice use case", () => {
       id: "sumEquals:total",
       severity: "error",
       pass: false,
-      detail: "total is 1222.74 but the sum is 1122.74",
+      detail: "total is 1222.74, but subtotal + GST + QST add up to 1122.74",
     });
   });
 

@@ -136,6 +136,12 @@ describe("GET /documents", () => {
     expect(list.map((d) => d.filename)).toEqual(["invoice-old.txt", "invoice-ok.txt"]);
   });
 
+  it("says which model read each document", async () => {
+    await uploadAndProcess("invoice-ok.txt");
+    const list = (await http().get("/documents").expect(200)).body as DocumentDto[];
+    expect(list.map((d) => d.model)).toEqual(["fake"]);
+  });
+
   it("answers an unknown id with the error shape", async () => {
     const response = await http().get("/documents/does-not-exist").expect(404);
     expect(response.body).toEqual({
@@ -243,7 +249,13 @@ describe("GET /use-cases", () => {
       expect.objectContaining({
         name: "invoice",
         autoApproveAbove: 0.9,
-        rules: expect.arrayContaining([{ id: "sumEquals:total", severity: "error" }]) as unknown,
+        rules: expect.arrayContaining([
+          {
+            id: "sumEquals:total",
+            severity: "error",
+            description: "Total equals the sum of subtotal + GST + QST",
+          },
+        ]) as unknown,
       }),
     );
   });

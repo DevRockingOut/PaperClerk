@@ -11,19 +11,20 @@ import {
 } from "../src/lib/review-form";
 
 const FIELDS: FieldSpec[] = [
-  { name: "invoiceNumber", kind: "text", warnIfMissing: false },
-  { name: "invoiceDate", kind: "date", warnIfMissing: false },
-  { name: "poNumber", kind: "text", warnIfMissing: true },
+  { name: "invoiceNumber", label: "Invoice number", kind: "text", warnIfMissing: false },
+  { name: "invoiceDate", label: "Invoice date", kind: "date", warnIfMissing: false },
+  { name: "poNumber", label: "PO number", kind: "text", warnIfMissing: true },
   {
     name: "lineItems",
+    label: "Line items",
     kind: "items",
     warnIfMissing: false,
     itemFields: [
-      { name: "description", kind: "text" },
-      { name: "amount", kind: "number" },
+      { name: "description", label: "Description", kind: "text" },
+      { name: "amount", label: "Amount", kind: "number" },
     ],
   },
-  { name: "total", kind: "number", warnIfMissing: false },
+  { name: "total", label: "Total", kind: "number", warnIfMissing: false },
 ];
 
 const EXTRACTED: ExtractedFields = {
@@ -89,7 +90,7 @@ describe("fieldIssues", () => {
       FIELDS,
     );
     expect([...issues.keys()].sort()).toEqual(["lineItems[0].amount", "total"]);
-    expect(issues.get("total")).toEqual(["sumEquals:total: off by 1.00"]);
+    expect(issues.get("total")).toEqual(["off by 1.00"]);
   });
 
   it("is empty without an extraction", () => {
@@ -101,6 +102,10 @@ describe("citedLines", () => {
   it("finds scalar and line-item cell citations", () => {
     expect(citedLines(EXTRACTED, "total")).toEqual([12]);
     expect(citedLines(EXTRACTED, "lineItems[0].amount")).toEqual([8, 9]);
+  });
+
+  it("merges a line item's cell citations for the whole row", () => {
+    expect(citedLines(EXTRACTED, "lineItems[0]")).toEqual([8, 9]);
   });
 
   it("returns [] for unknown paths and the list itself", () => {

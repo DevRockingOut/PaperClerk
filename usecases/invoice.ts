@@ -26,12 +26,12 @@ const schema = z.object({
   dueDate: z.iso.date().nullable(),
   vendorName: z.string().nullable(),
   clientName: z.string().nullable(),
-  poNumber: z.string().nullable().meta({ warnIfMissing: true }),
+  poNumber: z.string().nullable().meta({ warnIfMissing: true, label: "PO number" }),
   currency: z.string().nullable(),
   lineItems: z.array(lineItem),
   subtotal: z.number().nullable(),
-  gst: z.number().nullable(),
-  qst: z.number().nullable(),
+  gst: z.number().nullable().meta({ label: "GST" }),
+  qst: z.number().nullable().meta({ label: "QST" }),
   total: z.number().nullable(),
 });
 
@@ -40,6 +40,7 @@ type Invoice = z.infer<typeof schema>;
 const dueDateNotBeforeInvoiceDate: Rule<Invoice> = {
   id: "dueDateNotBeforeInvoiceDate",
   severity: "warning",
+  describe: () => "Due date is on or after the invoice date",
   check: ({ invoiceDate, dueDate }) => {
     if (!invoiceDate || !dueDate) return { pass: true, detail: "skipped: a date is missing" };
     return dueDate >= invoiceDate
@@ -54,8 +55,8 @@ const rules: Rule<Invoice>[] = [
   required("vendorName"),
   required("subtotal"),
   required("total"),
-  sumEquals("subtotal", (d) => d.lineItems.map((item) => item.amount)),
-  sumEquals("total", (d) => [d.subtotal, d.gst ?? 0, d.qst ?? 0]),
+  sumEquals("subtotal", (d) => d.lineItems.map((item) => item.amount), "the line item amounts"),
+  sumEquals("total", (d) => [d.subtotal, d.gst ?? 0, d.qst ?? 0], "subtotal + GST + QST"),
   taxRate("gst", "subtotal", GST_RATE),
   taxRate("qst", "subtotal", QST_RATE),
   lineItemAmounts((d) => d.lineItems),

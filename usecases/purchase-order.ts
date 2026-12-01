@@ -22,7 +22,7 @@ const lineItem = z.object({
 
 // Field names are in English; French "bons de commande" map to the same fields.
 const schema = z.object({
-  poNumber: z.string().nullable(),
+  poNumber: z.string().nullable().meta({ label: "PO number" }),
   orderDate: z.iso.date().nullable(),
   deliveryDate: z.iso.date().nullable().meta({ warnIfMissing: true }),
   buyerName: z.string().nullable(),
@@ -30,8 +30,8 @@ const schema = z.object({
   currency: z.string().nullable(),
   lineItems: z.array(lineItem),
   subtotal: z.number().nullable(),
-  gst: z.number().nullable(),
-  qst: z.number().nullable(),
+  gst: z.number().nullable().meta({ label: "GST" }),
+  qst: z.number().nullable().meta({ label: "QST" }),
   total: z.number().nullable(),
 });
 
@@ -40,6 +40,7 @@ type PurchaseOrder = z.infer<typeof schema>;
 const deliveryDateNotBeforeOrderDate: Rule<PurchaseOrder> = {
   id: "deliveryDateNotBeforeOrderDate",
   severity: "warning",
+  describe: () => "Delivery date is on or after the order date",
   check: ({ orderDate, deliveryDate }) => {
     if (!orderDate || !deliveryDate) return { pass: true, detail: "skipped: a date is missing" };
     return deliveryDate >= orderDate
@@ -55,8 +56,8 @@ const rules: Rule<PurchaseOrder>[] = [
   required("supplierName"),
   required("subtotal"),
   required("total"),
-  sumEquals("subtotal", (d) => d.lineItems.map((item) => item.amount)),
-  sumEquals("total", (d) => [d.subtotal, d.gst ?? 0, d.qst ?? 0]),
+  sumEquals("subtotal", (d) => d.lineItems.map((item) => item.amount), "the line item amounts"),
+  sumEquals("total", (d) => [d.subtotal, d.gst ?? 0, d.qst ?? 0], "subtotal + GST + QST"),
   taxRate("gst", "subtotal", GST_RATE),
   taxRate("qst", "subtotal", QST_RATE),
   lineItemAmounts((d) => d.lineItems),

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Rule } from "./rules/engine";
+import type { FieldLabel, Rule, Severity } from "./rules/engine";
 import { isMissing } from "./rules/helpers";
 
 /** How a value is matched against its cited lines. */
@@ -7,15 +7,18 @@ export type ValueKind = "text" | "number" | "date";
 
 export interface ScalarFieldSpec {
   name: string;
+  /** From `.meta({ label })`, or the name in words ("invoiceNumber" → "Invoice number"). */
+  label: string;
   kind: ValueKind;
   warnIfMissing: boolean;
 }
 
 export interface ItemsFieldSpec {
   name: string;
+  label: string;
   kind: "items";
   warnIfMissing: boolean;
-  itemFields: { name: string; kind: ValueKind }[];
+  itemFields: { name: string; label: string; kind: ValueKind }[];
 }
 
 export type FieldSpec = ScalarFieldSpec | ItemsFieldSpec;
@@ -28,6 +31,7 @@ export interface UseCaseConfig<S extends UseCaseSchema> {
    * Plain data shape. Supported fields: nullable `z.string()`,
    * `z.number()`, `z.iso.date()`, and `z.array(z.object(...))` of those.
    * Mark optional-but-usual fields with `.meta({ warnIfMissing: true })`.
+   * Name a field for people with `.meta({ label: "PO number" })`.
    */
   schema: S;
   // NoInfer: S comes from `schema` alone, so the rules are typed by it.
@@ -47,21 +51,37 @@ export interface UseCase<S extends UseCaseSchema = UseCaseSchema> {
 
 export const DEFAULT_AUTO_APPROVE_ABOVE = 0.9;
 
-const warnIfMissingMeta = z.object({ warnIfMissing: z.boolean() }).partial();
+const fieldMeta = z.object({ warnIfMissing: z.boolean(), label: z.string() }).partial();
+
+interface Unwrapped {
+  inner: z.ZodType;
+  warnIfMissing: boolean;
+  label: string | undefined;
+}
 
 /** Strips nullable/optional wrappers, collecting `.meta()` found on the way. */
-function unwrap(schema: z.ZodType): { inner: z.ZodType; warnIfMissing: boolean } {
+function unwrap(schema: z.ZodType): Unwrapped {
   let inner = schema;
   let warnIfMissing = false;
+  let label: string | undefined;
   for (;;) {
-    const meta = warnIfMissingMeta.safeParse(inner.meta() ?? {});
-    if (meta.success && meta.data.warnIfMissing) warnIfMissing = true;
+    const meta = fieldMeta.safeParse(inner.meta() ?? {});
+    if (meta.success) {
+      if (meta.data.warnIfMissing) warnIfMissing = true;
+      label ??= meta.data.label;
+    }
     if (inner instanceof z.ZodNullable || inner instanceof z.ZodOptional) {
       inner = inner.unwrap() as z.ZodType;
     } else {
-      return { inner, warnIfMissing };
+      return { inner, warnIfMissing, label };
     }
   }
+}
+
+/** "invoiceNumber" → "Invoice number". Acronyms need a `.meta({ label })`. */
+export function autoLabel(name: string): string {
+  const words = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 function valueKind(schema: z.ZodType, path: string): ValueKind {
@@ -76,19 +96,24 @@ function valueKind(schema: z.ZodType, path: string): ValueKind {
 
 function describeFields(schema: UseCaseSchema): FieldSpec[] {
   return Object.entries(schema.shape).map(([name, fieldSchema]): FieldSpec => {
-    const { inner, warnIfMissing } = unwrap(fieldSchema as z.ZodType);
+    const { inner, warnIfMissing, label: metaLabel } = unwrap(fieldSchema as z.ZodType);
+    const label = metaLabel ?? autoLabel(name);
     if (inner instanceof z.ZodArray) {
       const element = unwrap(inner.element as z.ZodType).inner;
       if (!(element instanceof z.ZodObject)) {
         throw new Error(`Unsupported schema type at "${name}": arrays must contain z.object()`);
       }
-      const itemFields = Object.entries(element.shape).map(([itemName, itemSchema]) => ({
-        name: itemName,
-        kind: valueKind(unwrap(itemSchema as z.ZodType).inner, `${name}[].${itemName}`),
-      }));
-      return { name, kind: "items", warnIfMissing, itemFields };
+      const itemFields = Object.entries(element.shape).map(([itemName, itemSchema]) => {
+        const item = unwrap(itemSchema as z.ZodType);
+        return {
+          name: itemName,
+          label: item.label ?? autoLabel(itemName),
+          kind: valueKind(item.inner, `${name}[].${itemName}`),
+        };
+      });
+      return { name, label, kind: "items", warnIfMissing, itemFields };
     }
-    return { name, kind: valueKind(inner, name), warnIfMissing };
+    return { name, label, kind: valueKind(inner, name), warnIfMissing };
   });
 }
 
@@ -96,6 +121,7 @@ function warnIfMissingRule<T>(field: string): Rule<T> {
   return {
     id: `warnIfMissing:${field}`,
     severity: "warning",
+    describe: (label) => `${label(field)} is present (it usually is)`,
     check: (data) => {
       const value: unknown = (data as Record<string, unknown>)[field];
       return isMissing(value)
@@ -121,4 +147,21 @@ export function defineUseCase<S extends UseCaseSchema>(config: UseCaseConfig<S>)
     autoApproveAbove,
     fields,
   };
+}
+
+/** A rule as the Document types page shows it. */
+export interface RuleInfo {
+  id: string;
+  severity: Severity;
+  description: string;
+}
+
+export function describeRules(useCase: UseCase): RuleInfo[] {
+  const labels = new Map(useCase.fields.map((field) => [field.name, field.label]));
+  const label: FieldLabel = (field) => labels.get(field) ?? autoLabel(field);
+  return useCase.rules.map((rule) => ({
+    id: rule.id,
+    severity: rule.severity,
+    description: rule.describe(label),
+  }));
 }

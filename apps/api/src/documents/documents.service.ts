@@ -43,7 +43,10 @@ export class DocumentsService {
     this.useCases.require(useCaseName);
     const hash = createHash("sha256").update(file.bytes).digest("hex");
 
-    const existing = await this.prisma.document.findUnique({ where: { hash } });
+    const existing = await this.prisma.document.findUnique({
+      where: { hash },
+      include: { extraction: { select: { model: true } } },
+    });
     if (existing) return { document: toDocumentDto(existing), created: false };
 
     const lines = await readLines(file);
@@ -71,7 +74,10 @@ export class DocumentsService {
   }
 
   async list(): Promise<DocumentDto[]> {
-    const documents = await this.prisma.document.findMany({ orderBy: { createdAt: "desc" } });
+    const documents = await this.prisma.document.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { extraction: { select: { model: true } } },
+    });
     return documents.map(toDocumentDto);
   }
 

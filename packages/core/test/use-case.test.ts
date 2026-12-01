@@ -2,14 +2,19 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { Rule } from "../src/rules/engine";
 import { required } from "../src/rules/helpers";
-import { DEFAULT_AUTO_APPROVE_ABOVE, defineUseCase } from "../src/use-case";
+import {
+  autoLabel,
+  DEFAULT_AUTO_APPROVE_ABOVE,
+  defineUseCase,
+  describeRules,
+} from "../src/use-case";
 
 const schema = z.object({
   number: z.string().nullable(),
   date: z.iso.date().nullable(),
-  reference: z.string().nullable().meta({ warnIfMissing: true }),
+  reference: z.string().nullable().meta({ warnIfMissing: true, label: "PO reference" }),
   total: z.number().nullable(),
-  items: z.array(z.object({ label: z.string().nullable(), price: z.number().nullable() })),
+  items: z.array(z.object({ label: z.string().nullable(), unitPrice: z.number().nullable() })),
 });
 
 describe("defineUseCase", () => {
@@ -21,20 +26,32 @@ describe("defineUseCase", () => {
     expect(DEFAULT_AUTO_APPROVE_ABOVE).toBe(0.9);
   });
 
-  it("reads each field's kind and warnIfMissing mark from the schema", () => {
+  it("reads each field's kind, label and warnIfMissing mark from the schema", () => {
     expect(useCase.fields).toEqual([
-      { name: "number", kind: "text", warnIfMissing: false },
-      { name: "date", kind: "date", warnIfMissing: false },
-      { name: "reference", kind: "text", warnIfMissing: true },
-      { name: "total", kind: "number", warnIfMissing: false },
+      { name: "number", label: "Number", kind: "text", warnIfMissing: false },
+      { name: "date", label: "Date", kind: "date", warnIfMissing: false },
+      { name: "reference", label: "PO reference", kind: "text", warnIfMissing: true },
+      { name: "total", label: "Total", kind: "number", warnIfMissing: false },
       {
         name: "items",
+        label: "Items",
         kind: "items",
         warnIfMissing: false,
         itemFields: [
-          { name: "label", kind: "text" },
-          { name: "price", kind: "number" },
+          { name: "label", label: "Label", kind: "text" },
+          { name: "unitPrice", label: "Unit price", kind: "number" },
         ],
+      },
+    ]);
+  });
+
+  it("describes each rule with the fields' labels", () => {
+    expect(describeRules(useCase)).toEqual([
+      { id: "required:number", severity: "error", description: "Number is present" },
+      {
+        id: "warnIfMissing:reference",
+        severity: "warning",
+        description: "PO reference is present (it usually is)",
       },
     ]);
   });
@@ -58,5 +75,13 @@ describe("defineUseCase", () => {
     expect(() => defineUseCase({ name: "bad", schema, rules: [], autoApproveAbove: 1.5 })).toThrow(
       /between 0 and 1/,
     );
+  });
+});
+
+describe("autoLabel", () => {
+  it("turns a camelCase name into words", () => {
+    expect(autoLabel("invoiceNumber")).toBe("Invoice number");
+    expect(autoLabel("total")).toBe("Total");
+    expect(autoLabel("lineItems")).toBe("Line items");
   });
 });

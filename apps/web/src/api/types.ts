@@ -10,6 +10,7 @@ import type {
   FieldSpec,
   Ratio,
   Route,
+  RuleInfo,
   Severity,
 } from "@paperclerk/core";
 
@@ -22,6 +23,7 @@ export type {
   FieldSpec,
   Ratio,
   Route,
+  RuleInfo,
   Severity,
 };
 
@@ -35,6 +37,8 @@ export interface DocumentSummary {
   useCase: string;
   status: DocumentStatus;
   confidence: number | null;
+  /** The model that read the document ("fake" for saved sample answers); null until it's read. */
+  model: string | null;
   createdAt: string;
 }
 
@@ -75,7 +79,7 @@ export interface UseCaseInfo {
   name: string;
   autoApproveAbove: number;
   fields: FieldSpec[];
-  rules: { id: string; severity: Severity }[];
+  rules: RuleInfo[];
 }
 
 export interface EvalRun {

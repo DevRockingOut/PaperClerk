@@ -17,7 +17,9 @@ const schema = z.object({
   items: z.array(z.object({ label: z.string().nullable(), amount: z.number().nullable() })),
 });
 type Bill = z.infer<typeof schema>;
-const rules: Rule<Bill>[] = [sumEquals("total", (d) => d.items.map((i) => i.amount))];
+const rules: Rule<Bill>[] = [
+  sumEquals("total", (d) => d.items.map((i) => i.amount), "the item amounts"),
+];
 const useCase = defineUseCase({ name: "bill", schema, rules });
 
 const expected: Bill = {
