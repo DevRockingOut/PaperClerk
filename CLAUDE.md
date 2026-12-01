@@ -62,3 +62,4 @@ Read it before starting any work.
 - `docker compose up` starts Postgres, the API and the web app
 - `pnpm extract <file> --usecase <name>` and `pnpm eval --usecase <name> [--model <id>]`
 - `pnpm api` starts the API in watch mode (needs `docker compose up -d db`; set `PORT` if 3000 is taken)
+- `pnpm web` starts the web app on http://localhost:5173; it proxies `/api` to the API's `PORT`

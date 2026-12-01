@@ -14,7 +14,8 @@
     "extract": "tsx scripts/extract.ts",
     "eval": "tsx scripts/eval.ts",
     "generate-invoices": "tsx scripts/generate-invoices.ts",
-    "api": "pnpm --filter @paperclerk/api dev"
+    "api": "pnpm --filter @paperclerk/api dev",
+    "web": "pnpm --filter @paperclerk/web dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
