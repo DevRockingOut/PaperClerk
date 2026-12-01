@@ -35,11 +35,11 @@ These rules are fixed for v1. Change them only after eval results justify it.
 
 Code computes the score. Start at **1.00**, subtract the penalties below, and keep the result between 0 and 1, rounded to 2 decimals. A missing optional field costs nothing.
 
-| Problem | Penalty |
-| --- | --- |
-| A warning-level rule fails | −0.10 each |
+| Problem                                                                       | Penalty    |
+| ----------------------------------------------------------------------------- | ---------- |
+| A warning-level rule fails                                                    | −0.10 each |
 | A citation doesn't match its line, or is missing for a field that has a value | −0.25 each |
-| Extraction needed a retry | −0.10 |
+| Extraction needed a retry                                                     | −0.10      |
 
 **Rule levels**
 
@@ -172,9 +172,9 @@ paperclerk/
 
 ## Phase 0: Setup (15 min)
 
-- [ ] pnpm monorepo, TypeScript strict mode, ESLint + Prettier, Vitest
-- [ ] `docker-compose.yml` with Postgres, plus `.env.example`
-- [ ] GitHub Actions: lint, type checks and tests on every push
+- [x] pnpm monorepo, TypeScript strict mode, ESLint + Prettier, Vitest
+- [x] `docker-compose.yml` with Postgres, plus `.env.example`
+- [x] GitHub Actions: lint, type checks and tests on every push
 
 **Done when:** `pnpm test` and `docker compose up db` both work.
 
@@ -260,6 +260,12 @@ Never cut Phase 1, the citation check or the evals. They're what makes this proj
 
 Claude Code records here any small choice it makes on its own: the date, the decision and why.
 
-| Date | Decision | Why |
-| --- | --- | --- |
-|  |  |  |
+| Date       | Decision                                                                                                                      | Why                                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 2026-11-30 | TypeScript pinned to `~6.0` instead of the latest 7.0                                                                         | typescript-eslint 8 (needed for type-aware lint rules) supports only TypeScript `<6.1`        |
+| 2026-11-30 | Phase 0 scaffolds only `packages/core` and `usecases/`; `apps/api` and `apps/web` are created in Phases 3 and 5               | Avoids empty placeholder packages                                                             |
+| 2026-11-30 | Workspace packages are consumed as TypeScript source (`exports` → `.ts`, `moduleResolution: Bundler`, no build step)          | Simplest setup for Vitest and the scripts; revisit if NestJS needs compiled output in Phase 3 |
+| 2026-11-30 | Node 24 and Postgres 17; `docker-compose.yml` has only the `db` service for now                                               | Node 24 matches the local version; api/web services are added in Phase 6                      |
+| 2026-11-30 | Dev tooling (TypeScript, ESLint, Prettier, Vitest) is installed once at the workspace root                                    | One version of each tool for every package                                                    |
+| 2026-11-30 | `pnpm lint` also runs `prettier --check`, so Prettier reformatted CLAUDE.md and PLAN.md (whitespace and table alignment only) | Keeps CI formatting checks green                                                              |
+| 2026-11-30 | CI actions bumped to `actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`                                   | Latest major versions (checked via repo tags); v4 was outdated                                |
