@@ -22,6 +22,8 @@ export interface DocumentDto {
   confidence: number | null;
   /** The model that read the document ("fake" for saved sample answers); null until it's read. */
   model: string | null;
+  /** Why processing stopped before any extraction (provider down, no saved answer); null otherwise. */
+  error: string | null;
   createdAt: Date;
 }
 
@@ -55,9 +57,9 @@ export interface DocumentDetailDto {
 export function toDocumentDto(
   document: Document & { extraction?: { model: string } | null },
 ): DocumentDto {
-  const { id, filename, mimeType, useCase, status, confidence, createdAt } = document;
+  const { id, filename, mimeType, useCase, status, confidence, error, createdAt } = document;
   const model = document.extraction?.model ?? null;
-  return { id, filename, mimeType, useCase, status, confidence, model, createdAt };
+  return { id, filename, mimeType, useCase, status, confidence, model, error, createdAt };
 }
 
 export function toExtractionDto(extraction: Extraction): ExtractionDto {

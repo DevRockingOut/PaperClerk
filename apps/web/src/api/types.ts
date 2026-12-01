@@ -39,6 +39,8 @@ export interface DocumentSummary {
   confidence: number | null;
   /** The model that read the document ("fake" for saved sample answers); null until it's read. */
   model: string | null;
+  /** Why processing stopped before any extraction (provider down, no saved answer); null otherwise. */
+  error: string | null;
   createdAt: string;
 }
 

@@ -102,7 +102,11 @@ describe("POST /documents", () => {
   it("marks the document failed, with no extraction, when processing cannot run", async () => {
     // No saved answer for this file and no API key.
     const detail = await uploadAndProcess("reçu-sans-réponse.txt");
-    expect(detail.document).toMatchObject({ filename: "reçu-sans-réponse.txt", status: "failed" });
+    expect(detail.document).toMatchObject({
+      filename: "reçu-sans-réponse.txt",
+      status: "failed",
+      error: "No ANTHROPIC_API_KEY found",
+    });
     expect(detail.extraction).toBeNull();
   });
 
@@ -131,6 +135,8 @@ describe("POST /documents", () => {
 describe("GET /documents", () => {
   it("lists documents newest first", async () => {
     await uploadAndProcess("invoice-ok.txt");
+    // On a fast machine both uploads can land in the same millisecond and tie on createdAt.
+    vi.setSystemTime(Date.now() + 1000);
     await uploadAndProcess("invoice-old.txt");
     const list = (await http().get("/documents").expect(200)).body as DocumentDto[];
     expect(list.map((d) => d.filename)).toEqual(["invoice-old.txt", "invoice-ok.txt"]);

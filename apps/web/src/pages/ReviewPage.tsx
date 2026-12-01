@@ -150,7 +150,9 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
         <Spinner>Extracting… this page updates by itself.</Spinner>
       )}
       {document.status === "failed" && !extraction && (
-        <ErrorMessage error="Processing failed before any extraction. Fill the fields by hand, or reject." />
+        <ErrorMessage
+          error={`Processing failed to extract the information from the document${document.error ? `: ${document.error}` : ""}.\nFill the fields by hand, or reject.`}
+        />
       )}
 
       <div className="grid gap-5 lg:grid-cols-2">

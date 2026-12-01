@@ -23,7 +23,7 @@ export class ProviderFactory {
     // basename: the uploaded name must not reach outside the answers folder.
     const answerFile = join(this.config.fakeAnswersDir, `${basename(filename)}.fake.json`);
     if (!existsSync(answerFile)) {
-      throw new Error(`No ANTHROPIC_API_KEY and no saved answer for "${basename(filename)}"`);
+      throw new Error("No ANTHROPIC_API_KEY found");
     }
     return new FakeProvider([JSON.parse(await readFile(answerFile, "utf8")) as unknown]);
   }
