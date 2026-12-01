@@ -7,8 +7,16 @@ import { PrismaService } from "../prisma/prisma.service";
 import { UseCasesService } from "../use-cases/use-cases.service";
 import { toCsv } from "./csv";
 
-// Required: each use case has its own columns.
-const exportQuery = z.object({ useCase: z.string().min(1) });
+const exportQuery = z.object({
+  // Required: each use case has its own columns.
+  useCase: z.string().min(1),
+  // Optional comma-separated document ids; without it, every exportable document is included.
+  ids: z
+    .string()
+    .transform((value) => value.split(","))
+    .pipe(z.array(z.uuid()).min(1))
+    .optional(),
+});
 
 @Controller()
 export class ExportController {
@@ -17,15 +25,23 @@ export class ExportController {
     @Inject(UseCasesService) private readonly useCases: UseCasesService,
   ) {}
 
-  /** One row per approved or auto-approved document. Reviewed values win; line items are a JSON cell. */
+  /**
+   * One row per approved or auto-approved document, optionally limited to `ids`
+   * (ids that aren't exportable are skipped). Reviewed values win; line items are a JSON cell.
+   */
   @Get("export.csv")
   async exportCsv(
     @Query() query: unknown,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
-    const useCase = this.useCases.require(parseInput(exportQuery, query).useCase);
+    const input = parseInput(exportQuery, query);
+    const useCase = this.useCases.require(input.useCase);
     const documents = await this.prisma.document.findMany({
-      where: { useCase: useCase.name, status: { in: ["approved", "auto_approved"] } },
+      where: {
+        useCase: useCase.name,
+        status: { in: ["approved", "auto_approved"] },
+        ...(input.ids && { id: { in: input.ids } }),
+      },
       include: { extraction: true, review: true },
       orderBy: { createdAt: "asc" },
     });
@@ -43,9 +59,25 @@ export class ExportController {
     });
 
     response.setHeader("Content-Type", "text/csv; charset=utf-8");
-    response.setHeader("Content-Disposition", `attachment; filename="${useCase.name}.csv"`);
+    response.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${csvFilename(useCase.name, input.ids, documents)}"`,
+    );
     return toCsv(["id", "filename", "status", "createdAt", ...fieldNames], rows);
   }
+}
+
+/** A single requested document is named after its file (018.pdf → 018.csv); anything else after the use case. */
+function csvFilename(
+  useCaseName: string,
+  ids: string[] | undefined,
+  documents: { filename: string }[],
+): string {
+  const [only] = documents;
+  if (ids?.length !== 1 || documents.length !== 1 || !only) return `${useCaseName}.csv`;
+  // The upload's name goes into a quoted header value, so keep only safe characters.
+  const stem = only.filename.replace(/\.[^.]*$/, "").replace(/[^\w.-]/g, "_");
+  return `${stem || useCaseName}.csv`;
 }
 
 /** Postgres jsonb reorders object keys, so line items are rebuilt in the use case's field order. */

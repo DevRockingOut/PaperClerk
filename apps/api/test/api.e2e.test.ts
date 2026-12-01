@@ -318,6 +318,29 @@ describe("GET /export.csv", () => {
     expect(rows[1]).toContain(",'=HYPERLINK(1),");
   });
 
+  it("limits the export to the requested ids, skipping documents that aren't approved", async () => {
+    const ok = await uploadAndProcess("invoice-ok.txt");
+    await uploadAndProcess("invoice-old.txt");
+    const bad = await uploadAndProcess("invoice-bad-total.txt");
+
+    const one = await http().get(`/export.csv?useCase=invoice&ids=${ok.document.id}`).expect(200);
+    expect(one.headers["content-disposition"]).toBe('attachment; filename="invoice-ok.csv"');
+    const [, ...rows] = one.text.trimEnd().split("\r\n");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain(",invoice-ok.txt,");
+
+    const mixed = await http()
+      .get(`/export.csv?useCase=invoice&ids=${ok.document.id},${bad.document.id}`)
+      .expect(200);
+    expect(mixed.headers["content-disposition"]).toBe('attachment; filename="invoice.csv"');
+    expect(mixed.text.trimEnd().split("\r\n")).toHaveLength(2);
+  });
+
+  it("rejects ids that aren't document ids", async () => {
+    const response = await http().get("/export.csv?useCase=invoice&ids=1,2");
+    expect([response.status, errorCode(response)]).toEqual([400, "INVALID_INPUT"]);
+  });
+
   it("requires a known use case", async () => {
     const missing = await http().get("/export.csv");
     expect([missing.status, errorCode(missing)]).toEqual([400, "INVALID_INPUT"]);

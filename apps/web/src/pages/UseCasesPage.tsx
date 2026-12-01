@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import { useUseCases } from "../api/hooks";
 import type { FieldSpec, Severity, UseCaseInfo } from "../api/types";
 import { ErrorMessage } from "../components/ErrorMessage";
-import { Card, PageHeader, Spinner } from "../components/ui";
+import { Card, PageHeader, Spinner, WELL_BOX } from "../components/ui";
 import { formatPercent } from "../lib/format";
 
 export function UseCasesPage() {
@@ -156,12 +156,12 @@ function UseCaseCard({ useCase }: { useCase: UseCaseInfo }) {
 
 /** Shown once above the cards: the same two levels apply to every document type. */
 function SeverityLegend() {
-  // A quiet strip: boxed so it reads as a key to the cards, but on the muted
-  // well color and small text so the cards stay the focus.
+  // A quiet strip: boxed so it reads as a key to the cards, in the same well box as
+  // the Review and Quality facts, so the cards stay the focus.
   return (
     <section
       aria-label="How rules work"
-      className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-xl border border-line bg-well/60 px-4 py-2.5 text-sm text-muted"
+      className={`flex flex-wrap items-center gap-x-8 gap-y-2 text-sm text-muted ${WELL_BOX}`}
     >
       <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.1em] text-ink uppercase">
         <Info className="h-3.5 w-3.5 text-accent-ink" />

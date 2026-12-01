@@ -64,4 +64,8 @@ export const api = {
 
   listEvals: (useCase: string) =>
     request<EvalRun[]>(`/evals?useCase=${encodeURIComponent(useCase)}`),
+
+  /** A URL, not a fetch: the browser downloads the file through a plain link. */
+  exportCsvUrl: (useCase: string, ids: readonly string[]) =>
+    `${BASE}/export.csv?${new URLSearchParams({ useCase, ids: ids.join(",") }).toString()}`,
 };

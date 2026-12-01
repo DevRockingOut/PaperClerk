@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Download,
   FileText,
   FileUp,
   LayoutGrid,
@@ -11,10 +12,13 @@ import { Link, useNavigate } from "react-router";
 import { useDocuments, useUseCases } from "../api/hooks";
 import { DemoDataBadge, FAKE_MODEL } from "../components/DemoDataBadge";
 import { ErrorMessage } from "../components/ErrorMessage";
+import { ExportButton, isExportable } from "../components/ExportButton";
 import { StatusBadge } from "../components/StatusBadge";
 import { UploadArea } from "../components/UploadArea";
 import { Card, EmptyState, PageHeader, Select, Spinner } from "../components/ui";
 import { formatDateTime, formatPercent } from "../lib/format";
+
+const CHECKBOX = "h-4 w-4 cursor-pointer accent-accent disabled:cursor-not-allowed";
 
 // Explains the pipeline to a first-time visitor before they upload anything.
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
@@ -32,6 +36,11 @@ const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
     icon: BadgeCheck,
     title: "Approve",
     text: "Documents with a high confidence score are approved automatically. The rest wait for your review.",
+  },
+  {
+    icon: Download,
+    title: "Export",
+    text: "Download approved documents as a CSV for your spreadsheet or accounting tool.",
   },
 ];
 
@@ -67,6 +76,22 @@ export function InboxPage() {
   const navigate = useNavigate();
   const [chosen, setChosen] = useState<string>();
   const useCase = chosen ?? useCases.data?.[0]?.name;
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+
+  // Derived from the live list, so a document that disappears or changes status drops out.
+  const exportable = documents.data?.filter((d) => isExportable(d.status)) ?? [];
+  const selected = exportable.filter((d) => checked.has(d.id));
+  const selectedTypes = new Set(selected.map((d) => d.useCase));
+  const [exportType] = selectedTypes;
+  const allChecked = exportable.length > 0 && selected.length === exportable.length;
+
+  function toggle(id: string) {
+    setChecked((previous) => {
+      const next = new Set(previous);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -82,9 +107,9 @@ export function InboxPage() {
             )}
           </span>
         }
-        subtitle="Turn business documents into checked, structured data."
+        subtitle="Upload business documents, review only what looks wrong, export clean data as CSV."
       />
-      <ol className="grid gap-3 sm:grid-cols-3">
+      <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {STEPS.map((step, index) => (
           <Step key={step.title} number={index + 1} {...step} />
         ))}
@@ -114,7 +139,19 @@ export function InboxPage() {
         actions={
           documents.data &&
           documents.data.length > 0 && (
-            <span className="text-sm text-muted">Click a document to review it</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-sm text-muted">
+                {selectedTypes.size > 1
+                  ? "Select documents of one type to export"
+                  : "Click a document to review it, or tick approved ones to export"}
+              </span>
+              <ExportButton
+                useCase={exportType ?? ""}
+                ids={selectedTypes.size === 1 ? selected.map((d) => d.id) : []}
+              >
+                {selected.length > 0 ? `Export ${String(selected.length)} selected` : "Export CSV"}
+              </ExportButton>
+            </div>
           )
         }
       >
@@ -132,6 +169,18 @@ export function InboxPage() {
           <table className="w-full text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
+                <th className="w-0 py-3 pr-1 pl-5">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all approved documents"
+                    checked={allChecked}
+                    disabled={exportable.length === 0}
+                    onChange={() => {
+                      setChecked(new Set(allChecked ? [] : exportable.map((d) => d.id)));
+                    }}
+                    className={CHECKBOX}
+                  />
+                </th>
                 <th className="px-5 py-3 font-medium">Document</th>
                 <th className="px-5 py-3 font-medium">Document type</th>
                 <th className="px-5 py-3 font-medium">Status</th>
@@ -144,13 +193,26 @@ export function InboxPage() {
                 <tr
                   key={document.id}
                   // The filename stays a real link (keyboard, middle-click, open in new tab);
-                  // the rest of the row is a mouse shortcut to the same page.
+                  // the rest of the row, except the checkbox cell, is a mouse shortcut to the same page.
                   onClick={(event) => {
-                    if ((event.target as HTMLElement).closest("a")) return;
+                    if ((event.target as HTMLElement).closest("a, [data-no-navigate]")) return;
                     void navigate(`/documents/${document.id}`);
                   }}
                   className="cursor-pointer hover:bg-sidebar"
                 >
+                  <td data-no-navigate className="cursor-default py-3 pr-1 pl-5">
+                    {isExportable(document.status) && (
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${document.filename} for export`}
+                        checked={checked.has(document.id)}
+                        onChange={() => {
+                          toggle(document.id);
+                        }}
+                        className={CHECKBOX}
+                      />
+                    )}
+                  </td>
                   <td className="px-5 py-3">
                     <Link
                       to={`/documents/${document.id}`}

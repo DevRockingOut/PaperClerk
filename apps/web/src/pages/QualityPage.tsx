@@ -4,7 +4,7 @@ import { useEvals, useUseCases } from "../api/hooks";
 import type { EvalRun, FieldSpec, Ratio } from "../api/types";
 import { DemoDataBadge, FAKE_MODEL } from "../components/DemoDataBadge";
 import { ErrorMessage } from "../components/ErrorMessage";
-import { Card, EmptyState, PageHeader, Select, Spinner } from "../components/ui";
+import { Card, EmptyState, Facts, PageHeader, Select, Spinner } from "../components/ui";
 import { formatDateTime, formatMs, formatPercent, formatUsd } from "../lib/format";
 
 // Same target as AUTO_APPROVE_PRECISION_TARGET in core (PLAN.md: at least 98%).
@@ -112,7 +112,7 @@ function LatestRun({ latest, previous, fields }: RunsProps) {
   );
 }
 
-/** What the numbers below were measured with, in the Review page's label/value style. */
+/** What the numbers below were measured with, in the same well box as the Review page. */
 function RunFacts({ run }: { run: EvalRun }) {
   const facts = [
     { label: "Model", value: run.model },
@@ -120,18 +120,7 @@ function RunFacts({ run }: { run: EvalRun }) {
     { label: "Documents", value: String(run.summary.documents) },
     { label: "Run on", value: formatDateTime(run.createdAt) },
   ];
-  return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-3">
-      {facts.map(({ label, value }) => (
-        <div key={label}>
-          <dt className="text-[11px] font-semibold tracking-[0.08em] text-subtle uppercase">
-            {label}
-          </dt>
-          <dd className="mt-0.5 text-sm font-medium tabular-nums">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <Facts facts={facts} className="w-fit" />;
 }
 
 function Tile({ label, value }: { label: string; value: string }) {

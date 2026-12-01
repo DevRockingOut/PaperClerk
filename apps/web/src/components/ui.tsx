@@ -35,7 +35,8 @@ export function Card({
   return (
     <section className={`rounded-xl border border-line bg-surface ${className}`}>
       {title && (
-        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        // A fixed minimum height keeps side-by-side cards aligned whether or not a header holds a button.
+        <header className="flex min-h-15 items-center justify-between gap-4 border-b border-line px-5 py-2.5">
           <h2 className="font-semibold">{title}</h2>
           {actions}
         </header>
@@ -131,6 +132,33 @@ export function Select({
       </select>
       <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-muted" />
     </div>
+  );
+}
+
+/**
+ * A quiet strip for secondary information. The recessed "well" tone sets it apart from
+ * the white panels without competing with them; text on it uses muted, not subtle,
+ * which is too faint on this background.
+ */
+export const WELL_BOX = "rounded-xl bg-well px-6 py-3.5";
+
+/** Label/value pairs in a well box, e.g. what a run or an extraction was made with. */
+export function Facts({
+  facts,
+  className = "",
+}: {
+  facts: { label: string; value: string }[];
+  className?: string;
+}) {
+  return (
+    <dl className={`flex flex-wrap gap-x-8 gap-y-3 ${WELL_BOX} ${className}`}>
+      {facts.map(({ label, value }) => (
+        <div key={label}>
+          <dt className="text-xs text-muted">{label}</dt>
+          <dd className="mt-0.5 text-sm font-medium tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

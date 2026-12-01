@@ -6,6 +6,7 @@ import {
   FileText,
   PencilLine,
   TriangleAlert,
+  Upload,
   X,
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -20,8 +21,9 @@ import type {
 } from "../api/types";
 import { DemoDataBadge, FAKE_MODEL } from "../components/DemoDataBadge";
 import { ErrorMessage } from "../components/ErrorMessage";
+import { ExportButton, isExportable } from "../components/ExportButton";
 import { STATUS_TONES, StatusBadge } from "../components/StatusBadge";
-import { Button, Card, Spinner } from "../components/ui";
+import { Button, Card, Facts, Spinner } from "../components/ui";
 import { formatDateTime, formatMs, formatPercent, formatUsd } from "../lib/format";
 import {
   cellPath,
@@ -88,8 +90,9 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
           Inbox
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
-          <div className="min-w-0 space-y-6">
-            <div className="flex min-w-0 items-center gap-4">
+          <div className="min-w-0">
+            {/* Top-aligned: the icon lines up with the filename, not the middle of the three lines. */}
+            <div className="mt-3 flex min-w-0 items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-well text-muted">
                 <FileText className="h-6 w-6" strokeWidth={1.75} />
               </div>
@@ -107,21 +110,28 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
                   )}
                 </div>
                 <p className="text-sm text-muted">
-                  Read as <span className="font-medium text-ink">{document.useCase}</span> ·
-                  uploaded {formatDateTime(document.createdAt)}
+                  Read as <span className="font-medium text-ink">{document.useCase}</span>
+                </p>
+                {/* Its own line under the title, so the confidence keeps the space to its right. */}
+                <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-subtle">
+                  <span className="flex items-center gap-1.5">
+                    <Upload className="h-3.5 w-3.5" />
+                    Uploaded {formatDateTime(document.createdAt)}
+                  </span>
                   {review && (
-                    <>
-                      {" · "}
-                      <span className="font-medium text-ink">
-                        {review.action === "approve" ? "approved" : "rejected"}
-                      </span>{" "}
+                    <span className="flex items-center gap-1.5">
+                      {review.action === "approve" ? (
+                        <CircleCheck className="h-3.5 w-3.5" />
+                      ) : (
+                        <CircleX className="h-3.5 w-3.5" />
+                      )}
+                      {review.action === "approve" ? "Approved" : "Rejected"}{" "}
                       {formatDateTime(review.createdAt)}
-                    </>
+                    </span>
                   )}
                 </p>
               </div>
             </div>
-            {extraction && <ExtractionFacts extraction={extraction} />}
           </div>
           <ConfidenceMeter
             confidence={document.confidence}
@@ -129,6 +139,12 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
             status={document.status}
           />
         </div>
+        {/* Same columns as the panels below, so the box is exactly as wide as Document lines. */}
+        {extraction && (
+          <div className="grid gap-5 pt-2 lg:grid-cols-2">
+            <Facts facts={extractionFacts(extraction)} className="justify-between" />
+          </div>
+        )}
       </header>
       {document.status === "processing" && (
         <Spinner>Extracting… this page updates by itself.</Spinner>
@@ -141,7 +157,19 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
         <DocumentLines lines={lines} highlighted={highlighted} />
         <Card
           title="Extracted fields"
-          actions={extraction && <ChecksSummary extraction={extraction} />}
+          actions={
+            <div className="flex items-center gap-4">
+              {extraction && <ChecksSummary extraction={extraction} />}
+              {isExportable(document.status) && (
+                <>
+                  {extraction && <span aria-hidden className="h-5 w-px bg-line" />}
+                  <ExportButton useCase={document.useCase} ids={[document.id]}>
+                    Export CSV
+                  </ExportButton>
+                </>
+              )}
+            </div>
+          }
           className="self-start"
         >
           {extraction && <FailedChecks extraction={extraction} />}
@@ -270,31 +298,19 @@ function ConfidenceMeter({
 }
 
 /** How the extraction ran, as labelled values instead of one dense line. */
-function ExtractionFacts({ extraction }: { extraction: Extraction }) {
+function extractionFacts(extraction: Extraction): { label: string; value: string }[] {
   const { model, promptVersion, usage, latencyMs, attempts } = extraction;
-  const facts = [
+  return [
     { label: "Model", value: model },
     { label: "Prompt", value: promptVersion },
     { label: "Time", value: formatMs(latencyMs) },
     { label: "Cost", value: formatUsd(usage.costUsd) },
     {
-      label: "Tokens",
-      value: `${usage.inputTokens.toLocaleString()} in · ${usage.outputTokens.toLocaleString()} out`,
+      label: "Tokens in / out",
+      value: `${usage.inputTokens.toLocaleString()} / ${usage.outputTokens.toLocaleString()}`,
     },
     { label: "Attempts", value: String(attempts) },
   ];
-  return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-3">
-      {facts.map(({ label, value }) => (
-        <div key={label}>
-          <dt className="text-[11px] font-semibold tracking-[0.08em] text-subtle uppercase">
-            {label}
-          </dt>
-          <dd className="mt-0.5 text-sm font-medium tabular-nums">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 /** Compact counts for the fields card's header. */
