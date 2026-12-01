@@ -1,0 +1,13 @@
+{
+  "name": "@paperclerk/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@paperclerk/core": "workspace:*",
+    "@paperclerk/usecases": "workspace:*"
+  }
+}

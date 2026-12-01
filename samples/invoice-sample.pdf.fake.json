@@ -1,0 +1,36 @@
+{
+  "invoiceNumber": { "value": "F-2026-118", "lines": [4] },
+  "invoiceDate": { "value": "2026-11-12", "lines": [5] },
+  "dueDate": { "value": "2026-12-12", "lines": [6] },
+  "vendorName": { "value": "Bureautique Laval inc.", "lines": [1] },
+  "clientName": { "value": "Atelier Brossard", "lines": [7] },
+  "poNumber": { "value": "BC-7781", "lines": [8] },
+  "currency": { "value": "CAD", "lines": [16] },
+  "lineItems": {
+    "value": [
+      {
+        "description": { "value": "Papier A4 (boîte)", "lines": [10] },
+        "quantity": { "value": 4, "lines": [10] },
+        "unitPrice": { "value": 42.5, "lines": [10] },
+        "amount": { "value": 170, "lines": [10] }
+      },
+      {
+        "description": { "value": "Cartouche d'encre noire", "lines": [11] },
+        "quantity": { "value": 2, "lines": [11] },
+        "unitPrice": { "value": 89.99, "lines": [11] },
+        "amount": { "value": 179.98, "lines": [11] }
+      },
+      {
+        "description": { "value": "Chaise ergonomique", "lines": [12] },
+        "quantity": { "value": 1, "lines": [12] },
+        "unitPrice": { "value": 1250, "lines": [12] },
+        "amount": { "value": 1250, "lines": [12] }
+      }
+    ],
+    "lines": []
+  },
+  "subtotal": { "value": 1599.98, "lines": [13] },
+  "gst": { "value": 80, "lines": [14] },
+  "qst": { "value": 159.6, "lines": [15] },
+  "total": { "value": 1839.58, "lines": [16] }
+}
