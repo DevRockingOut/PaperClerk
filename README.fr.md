@@ -119,7 +119,7 @@ Deux types sont inclus : `invoice` (factures) et `purchase-order` (bons de comma
 
 ## Résultats d'évaluation
 
-> **À venir.** Les évaluations réelles sur Claude n'ont pas encore été faites. Cette section sera remplie avec les résultats de `pnpm eval` sur les trois modèles ci-dessous.
+> **À venir.** Les résultats de `pnpm eval` pour les trois modèles ci-dessous seront ajoutés sous peu.
 
 Le jeu d'évaluation compte 20 factures synthétiques (français et anglais, 3 mises en page, 1 à 6 lignes, dont 2 avec un total volontairement faux) générées à partir de JSON, donc les bonnes réponses sont connues exactement. Les champs sont comparés après la même normalisation que les citations.
 
