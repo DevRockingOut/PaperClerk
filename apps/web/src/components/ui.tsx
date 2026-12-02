@@ -11,12 +11,14 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
+    // Wraps only on phones; from sm up the actions stay on the right and the text wraps instead.
+    <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 sm:flex-nowrap">
+      <div className="min-w-0 flex-1">
         <h1 className="text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+        {/* A capped line length keeps a long subtitle readable. */}
+        {subtitle && <p className="mt-1 max-w-3xl text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex items-center gap-3">{actions}</div>}
+      {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
     </header>
   );
 }

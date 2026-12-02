@@ -19,6 +19,7 @@ import type {
   FieldSpec,
   UseCaseInfo,
 } from "../api/types";
+import { ConfidenceInfo } from "../components/ConfidenceInfo";
 import { DemoDataBadge, FAKE_MODEL } from "../components/DemoDataBadge";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { ExportButton, isExportable } from "../components/ExportButton";
@@ -289,10 +290,13 @@ function ConfidenceMeter({
       </div>
       {/* The score comes from the checks, not from the model's opinion of itself. */}
       <div className="leading-snug">
-        <div className="font-medium">Confidence</div>
-        <div className="text-sm text-muted">that the extracted data is correct</div>
+        <div className="flex items-center gap-1.5 font-medium">
+          Confidence score
+          <ConfidenceInfo />
+        </div>
+        <div className="text-sm text-muted">How safe it is to approve without review</div>
         <div className="mt-0.5 text-xs text-subtle">
-          Auto-approves at {formatPercent(threshold)}
+          Auto-approves at {formatPercent(threshold)} if every extracted value is verified
         </div>
       </div>
     </div>

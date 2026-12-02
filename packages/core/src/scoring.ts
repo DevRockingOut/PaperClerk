@@ -4,6 +4,7 @@ import type { CheckResult } from "./rules/engine";
 export type Route = "auto_approved" | "needs_review" | "failed";
 
 // Starting values from PLAN.md; tune them with the eval's auto-approve precision.
+// The web app's score tooltip (apps/web/src/components/ConfidenceInfo.tsx) repeats them.
 export const PENALTY_WARNING = 0.1;
 export const PENALTY_CITATION = 0.25;
 export const PENALTY_RETRY = 0.1;

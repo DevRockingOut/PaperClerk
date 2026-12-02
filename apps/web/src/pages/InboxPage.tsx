@@ -1,74 +1,18 @@
-import {
-  BadgeCheck,
-  Download,
-  FileText,
-  FileUp,
-  LayoutGrid,
-  ScanSearch,
-  type LucideIcon,
-} from "lucide-react";
+import { FileText, LayoutGrid } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useDocuments, useUseCases } from "../api/hooks";
+import { ConfidenceInfo } from "../components/ConfidenceInfo";
 import { DemoDataBadge, FAKE_MODEL } from "../components/DemoDataBadge";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { ExportButton, isExportable } from "../components/ExportButton";
+import { HowItWorks } from "../components/HowItWorks";
 import { StatusBadge } from "../components/StatusBadge";
 import { UploadArea } from "../components/UploadArea";
 import { Card, EmptyState, PageHeader, Select, Spinner } from "../components/ui";
 import { formatDateTime, formatPercent } from "../lib/format";
 
 const CHECKBOX = "h-4 w-4 cursor-pointer accent-accent disabled:cursor-not-allowed";
-
-// Explains the pipeline to a first-time visitor before they upload anything.
-const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  {
-    icon: FileUp,
-    title: "Upload",
-    text: "Choose a document type, then upload your file.",
-  },
-  {
-    icon: ScanSearch,
-    title: "Extract and check",
-    text: "AI extracts the fields and checks them against your document type rules.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Approve",
-    text: "Documents with a high confidence score are approved automatically. The rest wait for your review.",
-  },
-  {
-    icon: Download,
-    title: "Export",
-    text: "Download approved documents as a CSV for your spreadsheet or accounting tool.",
-  },
-];
-
-function Step({
-  number,
-  icon: Icon,
-  title,
-  text,
-}: {
-  number: number;
-  icon: LucideIcon;
-  title: string;
-  text: string;
-}) {
-  return (
-    <li className="flex gap-3 rounded-xl border border-line bg-surface p-4">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
-        <Icon className="h-4.5 w-4.5" strokeWidth={1.75} />
-      </span>
-      <div className="min-w-0">
-        <p className="font-semibold">
-          <span className="text-accent-ink tabular-nums">{number}.</span> {title}
-        </p>
-        <p className="mt-0.5 text-sm text-muted">{text}</p>
-      </div>
-    </li>
-  );
-}
 
 export function InboxPage() {
   const documents = useDocuments();
@@ -107,13 +51,15 @@ export function InboxPage() {
             )}
           </span>
         }
-        subtitle="Upload business documents, review only what looks wrong, export clean data as CSV."
+        subtitle={
+          <>
+            Upload a business document and let AI extract the data.
+            <br />
+            Review and fix any issues, then download it as a CSV.
+          </>
+        }
+        actions={<HowItWorks />}
       />
-      <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {STEPS.map((step, index) => (
-          <Step key={step.title} number={index + 1} {...step} />
-        ))}
-      </ol>
       {useCases.error && <ErrorMessage error={useCases.error} />}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -184,7 +130,12 @@ export function InboxPage() {
                 <th className="px-5 py-3 font-medium">Document</th>
                 <th className="px-5 py-3 font-medium">Document type</th>
                 <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 text-right font-medium">Confidence</th>
+                <th className="px-5 py-3 text-right font-medium">
+                  <span className="inline-flex items-center gap-1.5">
+                    Confidence
+                    <ConfidenceInfo />
+                  </span>
+                </th>
                 <th className="px-5 py-3 font-medium">Uploaded</th>
               </tr>
             </thead>
