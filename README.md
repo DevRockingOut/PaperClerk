@@ -119,7 +119,7 @@ Two are included: `invoice` and `purchase-order`, each handling French and Engli
 
 ## Eval results
 
-> **Pending.** Real runs on Claude haven't been made yet. This section will be filled with `pnpm eval` results on the three models below.
+> **Pending.** Results from `pnpm eval` on the three models below will be added shortly.
 
 The eval set has 20 synthetic invoices (French and English, 3 layouts, 1 to 6 line items, 2 with a deliberately wrong total) generated from JSON, so the correct answers are known exactly. Fields are compared after the same normalization as citations.
 
