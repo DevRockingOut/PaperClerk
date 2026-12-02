@@ -1,12 +1,14 @@
 import type { Server } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { summarize } from "@paperclerk/core";
+import { summarize, type EvalRun } from "@paperclerk/core";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DocumentDetailDto, DocumentDto } from "../src/documents/document.dto";
 import type { ErrorBody } from "../src/errors";
+import { importEvalRuns } from "../src/evals/save-eval-run";
 import { createTestApp, FIXTURES, resetDatabase, type TestApp } from "./app";
+import { TEST_DATABASE_URL } from "./test-db";
 
 let t: TestApp;
 const http = () => request(t.app.getHttpServer() as Server);
@@ -313,6 +315,35 @@ describe("GET /evals", () => {
       "2026-11-01T00:00:00.000Z",
     ]);
     expect(invoice[0]?.summary).toEqual(summarize(["total"], []));
+  });
+});
+
+describe("importEvalRuns", () => {
+  const savedRun = (createdAt: string): EvalRun => ({
+    useCase: "invoice",
+    model: "fake",
+    promptVersion: "v1",
+    createdAt,
+    documents: [],
+    summary: summarize(["total"], []),
+  });
+
+  it("loads saved runs into an empty table", async () => {
+    const runs = [savedRun("2026-11-01T00:00:00.000Z"), savedRun("2026-11-02T00:00:00.000Z")];
+    expect(await importEvalRuns(TEST_DATABASE_URL, runs)).toBe(2);
+    const listed = (await http().get("/evals?useCase=invoice").expect(200)).body as {
+      createdAt: string;
+    }[];
+    expect(listed.map((r) => r.createdAt)).toEqual([
+      "2026-11-02T00:00:00.000Z",
+      "2026-11-01T00:00:00.000Z",
+    ]);
+  });
+
+  it("adds nothing when the table already has runs, so restarts don't duplicate them", async () => {
+    await importEvalRuns(TEST_DATABASE_URL, [savedRun("2026-11-01T00:00:00.000Z")]);
+    expect(await importEvalRuns(TEST_DATABASE_URL, [savedRun("2026-11-02T00:00:00.000Z")])).toBe(0);
+    expect(await t.prisma.evalRun.count()).toBe(1);
   });
 });
 

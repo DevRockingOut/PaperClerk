@@ -1,3 +1,5 @@
+# `docker compose up` starts everything; the web app is on http://localhost:8080.
+# `docker compose up -d db` starts only Postgres, for `pnpm api` / `pnpm web`.
 services:
   db:
     image: postgres:17
@@ -14,6 +16,29 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  api:
+    build:
+      context: .
+      target: api
+    init: true
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-paperclerk}:${POSTGRES_PASSWORD:-paperclerk}@db:5432/${POSTGRES_DB:-paperclerk}
+      # Empty → FakeProvider with the saved sample answers.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
 
 volumes:
   db-data:
