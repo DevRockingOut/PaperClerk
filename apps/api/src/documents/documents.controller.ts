@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Res,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from "@nestjs/common";
@@ -57,5 +58,21 @@ export class DocumentsController {
   @Get(":id")
   detail(@Param("id") id: string): Promise<DocumentDetailDto> {
     return this.documents.detail(id);
+  }
+
+  /** The original upload, shown in the browser (inline) rather than downloaded. */
+  @Get(":id/file")
+  async file(
+    @Param("id") id: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const { filename, mimeType, bytes } = await this.documents.file(id);
+    // The bytes come from an upload: never let the browser guess a more dangerous type.
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    return new StreamableFile(bytes, {
+      type: mimeType === "text/plain" ? "text/plain; charset=utf-8" : mimeType,
+      disposition: `inline; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      length: bytes.length,
+    });
   }
 }

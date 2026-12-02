@@ -25,11 +25,14 @@ export function PageHeader({
 
 export function Card({
   title,
+  subtitle,
   actions,
   children,
   className = "",
 }: {
   title?: ReactNode;
+  /** A short summary under the title, such as a count. */
+  subtitle?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -39,7 +42,10 @@ export function Card({
       {title && (
         // A fixed minimum height keeps side-by-side cards aligned whether or not a header holds a button.
         <header className="flex min-h-15 items-center justify-between gap-4 border-b border-line px-5 py-2.5">
-          <h2 className="font-semibold">{title}</h2>
+          <div className="min-w-0">
+            <h2 className="font-semibold">{title}</h2>
+            {subtitle && <div className="mt-0.5">{subtitle}</div>}
+          </div>
           {actions}
         </header>
       )}

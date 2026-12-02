@@ -21,7 +21,7 @@ export function DemoDataBadge({ children }: { children: ReactNode }) {
       <span
         id={tipId}
         role="tooltip"
-        className="pointer-events-none absolute top-full left-0 z-10 mt-2 w-72 rounded-lg bg-ink px-3 py-2 text-xs leading-snug font-normal tracking-normal whitespace-normal text-white opacity-0 shadow-md transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+        className="pointer-events-none absolute top-full left-0 z-10 mt-2 w-72 rounded-lg border border-accent bg-accent-soft px-3 py-2 text-xs leading-snug font-normal tracking-normal whitespace-normal text-accent-ink opacity-0 shadow-md transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
       >
         {children}
       </span>

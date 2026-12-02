@@ -89,6 +89,16 @@ export class DocumentsService {
     if (!document) throw notFound(id);
     return toDetailDto(document);
   }
+
+  /** The uploaded file as stored, so people can compare the extraction with the original. */
+  async file(id: string): Promise<{ filename: string; mimeType: string; bytes: Uint8Array }> {
+    const document = await this.prisma.document.findUnique({
+      where: { id },
+      select: { filename: true, mimeType: true, file: true },
+    });
+    if (!document) throw notFound(id);
+    return { filename: document.filename, mimeType: document.mimeType, bytes: document.file };
+  }
 }
 
 export function notFound(id: string): ApiError {

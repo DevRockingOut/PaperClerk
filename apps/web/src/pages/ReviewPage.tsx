@@ -1,40 +1,50 @@
 import {
+  ArrowDown,
   ArrowLeft,
   Check,
+  ChevronRight,
   CircleCheck,
   CircleX,
+  ExternalLink,
   FileText,
   PencilLine,
   TriangleAlert,
-  Upload,
   X,
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
+import { api } from "../api/client";
 import { useDocument, useReview, useUseCases } from "../api/hooks";
 import type {
   DocumentDetail,
   DocumentStatus,
   Extraction,
   FieldSpec,
+  Severity,
   UseCaseInfo,
 } from "../api/types";
 import { ConfidenceInfo } from "../components/ConfidenceInfo";
 import { DemoDataBadge, FAKE_MODEL } from "../components/DemoDataBadge";
 import { ErrorMessage } from "../components/ErrorMessage";
-import { ExportButton, isExportable } from "../components/ExportButton";
+import { CARD_BUTTON_STYLE, ExportButton, isExportable } from "../components/ExportButton";
 import { STATUS_TONES, StatusBadge } from "../components/StatusBadge";
-import { Button, Card, Facts, Spinner } from "../components/ui";
+import { Button, Card, Spinner } from "../components/ui";
 import { formatDateTime, formatMs, formatPercent, formatUsd } from "../lib/format";
 import {
   cellPath,
   changedFields,
+  checkField,
   citedLines,
+  editedFields,
   fieldIssues,
   parseFormValues,
   plainValues,
+  pathField,
   rowPath,
   toFormValues,
+  withoutEdited,
+  worstSeverity,
+  type FieldIssue,
   type FieldPath,
   type FormValues,
   type ItemRow,
@@ -72,10 +82,14 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
   const reviewMutation = useReview(document.id);
 
   const editable = REVIEWABLE.has(document.status);
-  const issues = fieldIssues(extraction, useCase.fields);
   const { values, errors } = parseFormValues(useCase.fields, form);
   const changes = changedFields(extracted, values);
   const dirty = Object.keys(changes).length > 0;
+  // Edited fields cover both unsaved edits and saved corrections, since the form
+  // starts from the review's values. Checks ran on the extraction only, so their
+  // messages no longer describe what an edited field holds.
+  const edited = editedFields(extracted, values);
+  const issues = withoutEdited(fieldIssues(extraction, useCase.fields), edited);
   const highlighted = selected && extraction ? citedLines(extraction.fields, selected) : [];
 
   return (
@@ -97,10 +111,19 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-well text-muted">
                 <FileText className="h-6 w-6" strokeWidth={1.75} />
               </div>
-              <div className="min-w-0 space-y-1">
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-3">
                   <h1 className="truncate text-[28px] leading-tight font-semibold tracking-tight">
-                    {document.filename}
+                    {/* Same target as "View original": the name is where people click first. */}
+                    <a
+                      href={api.documentFileUrl(document.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open the original document in a new tab"
+                      className="decoration-2 underline-offset-4 hover:text-accent-ink hover:underline"
+                    >
+                      {document.filename}
+                    </a>
                   </h1>
                   <StatusBadge status={document.status} />
                   {extraction?.model === FAKE_MODEL && (
@@ -110,27 +133,28 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
                     </DemoDataBadge>
                   )}
                 </div>
-                <p className="text-sm text-muted">
-                  Read as <span className="font-medium text-ink">{document.useCase}</span>
-                </p>
-                {/* Its own line under the title, so the confidence keeps the space to its right. */}
-                <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-subtle">
-                  <span className="flex items-center gap-1.5">
-                    <Upload className="h-3.5 w-3.5" />
-                    Uploaded {formatDateTime(document.createdAt)}
+                {/* One line of facts, dot-separated, so the header reads as title + one sentence. */}
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                  <span>
+                    Read as <span className="font-medium text-ink">{document.useCase}</span>
                   </span>
+                  <span aria-hidden className="text-subtle">
+                    ·
+                  </span>
+                  <span>Uploaded {formatDateTime(document.createdAt)}</span>
                   {review && (
-                    <span className="flex items-center gap-1.5">
-                      {review.action === "approve" ? (
-                        <CircleCheck className="h-3.5 w-3.5" />
-                      ) : (
-                        <CircleX className="h-3.5 w-3.5" />
-                      )}
-                      {review.action === "approve" ? "Approved" : "Rejected"}{" "}
-                      {formatDateTime(review.createdAt)}
-                    </span>
+                    <>
+                      <span aria-hidden className="text-subtle">
+                        ·
+                      </span>
+                      <span>
+                        {review.action === "approve" ? "Approved" : "Rejected"}{" "}
+                        {formatDateTime(review.createdAt)}
+                      </span>
+                    </>
                   )}
                 </p>
+                {extraction && <ExtractionDetails extraction={extraction} />}
               </div>
             </div>
           </div>
@@ -140,12 +164,6 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
             status={document.status}
           />
         </div>
-        {/* Same columns as the panels below, so the box is exactly as wide as Document lines. */}
-        {extraction && (
-          <div className="grid gap-5 pt-2 lg:grid-cols-2">
-            <Facts facts={extractionFacts(extraction)} className="justify-between" />
-          </div>
-        )}
       </header>
       {document.status === "processing" && (
         <Spinner>Extracting… this page updates by itself.</Spinner>
@@ -157,25 +175,22 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
       )}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <DocumentLines lines={lines} highlighted={highlighted} />
+        <DocumentLines documentId={document.id} lines={lines} highlighted={highlighted} />
         <Card
           title="Extracted fields"
+          subtitle={extraction && <ChecksSummary extraction={extraction} />}
           actions={
-            <div className="flex items-center gap-4">
-              {extraction && <ChecksSummary extraction={extraction} />}
-              {isExportable(document.status) && (
-                <>
-                  {extraction && <span aria-hidden className="h-5 w-px bg-line" />}
-                  <ExportButton useCase={document.useCase} ids={[document.id]}>
-                    Export CSV
-                  </ExportButton>
-                </>
-              )}
-            </div>
+            isExportable(document.status) && (
+              <ExportButton useCase={document.useCase} ids={[document.id]}>
+                Export CSV
+              </ExportButton>
+            )
           }
           className="self-start"
         >
-          {extraction && <FailedChecks extraction={extraction} />}
+          {extraction && (
+            <ProblemBanners extraction={extraction} fields={useCase.fields} edited={edited} />
+          )}
           <div className="space-y-4 p-4">
             <FieldsForm
               fields={useCase.fields}
@@ -183,6 +198,7 @@ function ReviewView({ detail, useCase }: { detail: DocumentDetail; useCase: UseC
               setForm={setForm}
               extraction={extraction}
               issues={issues}
+              edited={edited}
               errors={errors}
               onSelect={setSelected}
               disabled={!editable || reviewMutation.isPending}
@@ -304,18 +320,38 @@ function ConfidenceMeter({
 }
 
 /** How the extraction ran, as labelled values instead of one dense line. */
+/** Closed by default: these facts are for the curious, the fields are the point. */
+function ExtractionDetails({ extraction }: { extraction: Extraction }) {
+  return (
+    <details className="group text-[13px] text-subtle">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded hover:text-muted focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
+        Extraction details
+      </summary>
+      <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 pl-[18px]">
+        {extractionFacts(extraction).map(({ label, value }) => (
+          <div key={label} className="flex items-baseline gap-1">
+            <dt>{label}</dt>
+            <dd className="text-muted tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
 function extractionFacts(extraction: Extraction): { label: string; value: string }[] {
   const { model, promptVersion, usage, latencyMs, attempts } = extraction;
   return [
-    { label: "Model", value: model },
-    { label: "Prompt", value: promptVersion },
-    { label: "Time", value: formatMs(latencyMs) },
-    { label: "Cost", value: formatUsd(usage.costUsd) },
+    { label: "AI model", value: model },
+    { label: "Prompt version", value: promptVersion },
+    { label: "Time taken", value: formatMs(latencyMs) },
+    { label: "AI cost", value: formatUsd(usage.costUsd) },
     {
       label: "Tokens in / out",
       value: `${usage.inputTokens.toLocaleString()} / ${usage.outputTokens.toLocaleString()}`,
     },
-    { label: "Attempts", value: String(attempts) },
+    { label: "AI attempts", value: String(attempts) },
   ];
 }
 
@@ -351,27 +387,77 @@ function ChecksSummary({ extraction }: { extraction: Extraction }) {
   );
 }
 
-/** One full-width strip per failed check, at the top of the fields card. */
-function FailedChecks({ extraction }: { extraction: Extraction }) {
-  const failed = extraction.checks.filter((check) => !check.pass);
-  if (failed.length === 0) return null;
+/**
+ * One full-width strip per problem, at the top of the fields card: failed
+ * checks, then values not found on the document line they came from. A problem
+ * about a field the reviewer edited is struck through: it was about the old value.
+ */
+function ProblemBanners({
+  extraction,
+  fields,
+  edited,
+}: {
+  extraction: Extraction;
+  fields: FieldSpec[];
+  edited: ReadonlySet<string>;
+}) {
+  const labels = new Map(fields.map((field) => [field.name, field.label]));
+  const fieldNames = new Set(labels.keys());
+  const problems: { key: string; severity: Severity; detail: string; path: FieldPath | null }[] = [
+    ...extraction.checks
+      .filter((check) => !check.pass)
+      .map((check) => ({
+        key: check.id,
+        severity: check.severity,
+        detail: check.detail,
+        path: checkField(check.id, fieldNames),
+      })),
+    // An unverified value is a reason to look, not proof it's wrong: a warning.
+    ...extraction.citationIssues.map((issue) => ({
+      key: `citation:${issue.field}`,
+      severity: "warning" as const,
+      detail: issue.detail,
+      path: issue.field,
+    })),
+  ];
+  if (problems.length === 0) return null;
   return (
     <ul className="divide-y divide-white/60 border-b border-line text-sm">
-      {failed.map((check) => {
-        const isError = check.severity === "error";
-        const Icon = isError ? CircleX : TriangleAlert;
+      {problems.map(({ key, severity, detail, path }) => {
+        const isError = severity === "error";
+        const field = path === null ? null : pathField(path);
+        const isEdited = field !== null && edited.has(field);
+        const Icon = isEdited ? PencilLine : isError ? CircleX : TriangleAlert;
         return (
           <li
-            key={check.id}
+            key={key}
             className={`flex items-center gap-2.5 px-5 py-2.5 ${
-              isError ? "bg-red-100 text-red-800" : "bg-accent-soft text-accent-ink"
+              isEdited
+                ? "bg-well text-muted"
+                : isError
+                  ? "bg-red-100 text-red-800"
+                  : "bg-accent-soft text-accent-ink"
             }`}
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span className="font-semibold">{isError ? "Error" : "Warning"}</span>
+            <span className="font-semibold">
+              {isEdited ? "Edited by you" : isError ? "Error" : "Warning"}
+            </span>
             {/* As written: details often start with a field name ("poNumber is…"). */}
             {/* No rule id here: it's for developers; the Document types page lists them. */}
-            <span className="min-w-0 flex-1">{check.detail}</span>
+            <span className={`min-w-0 flex-1 ${isEdited ? "line-through" : ""}`}>{detail}</span>
+            {path !== null && field !== null && (
+              <button
+                type="button"
+                onClick={() => {
+                  goToField(path);
+                }}
+                className="flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] font-medium underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+              >
+                View {labels.get(field) ?? field}
+                <ArrowDown className="h-3.5 w-3.5" />
+              </button>
+            )}
           </li>
         );
       })}
@@ -379,7 +465,32 @@ function FailedChecks({ extraction }: { extraction: Extraction }) {
   );
 }
 
-function DocumentLines({ lines, highlighted }: { lines: string[]; highlighted: number[] }) {
+function fieldElementId(name: string): string {
+  return `field-${name}`;
+}
+
+/**
+ * Brings a field, or a single line-item cell, into view and puts the cursor in
+ * it. Focusing also selects it, so its document lines light up on the left.
+ */
+function goToField(path: FieldPath) {
+  const target = document.getElementById(fieldElementId(path));
+  if (!target) return;
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  const input = target instanceof HTMLInputElement ? target : target.querySelector("input");
+  // preventScroll: an instant focus scroll would cut the smooth one short.
+  input?.focus({ preventScroll: true });
+}
+
+function DocumentLines({
+  documentId,
+  lines,
+  highlighted,
+}: {
+  documentId: string;
+  lines: string[];
+  highlighted: number[];
+}) {
   const first = highlighted[0];
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -399,7 +510,22 @@ function DocumentLines({ lines, highlighted }: { lines: string[]; highlighted: n
     <div className="relative">
       <Card
         title="Document lines"
-        actions={<span className="text-xs text-subtle">{lines.length} lines</span>}
+        subtitle={<span className="text-[13px] text-muted">{lines.length} lines</span>}
+        actions={
+          <>
+            {/* These lines are text pulled from the file and lose its layout; the
+                original lets people check nothing was lost in reading it. */}
+            <a
+              href={api.documentFileUrl(documentId)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${CARD_BUTTON_STYLE} hover:bg-well`}
+            >
+              <ExternalLink className="h-4 w-4" />
+              View original
+            </a>
+          </>
+        }
         className="flex flex-col overflow-hidden lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full"
       >
         <ol
@@ -447,7 +573,8 @@ interface FieldsFormProps {
   form: FormValues;
   setForm: (update: (form: FormValues) => FormValues) => void;
   extraction: Extraction | null;
-  issues: Map<FieldPath, string[]>;
+  issues: Map<FieldPath, FieldIssue[]>;
+  edited: ReadonlySet<string>;
   errors: Map<FieldPath, string>;
   onSelect: (path: FieldPath) => void;
   disabled: boolean;
@@ -506,6 +633,7 @@ function ScalarField({
   onChange,
   extraction,
   issues,
+  edited,
   errors,
   onSelect,
   disabled,
@@ -518,12 +646,13 @@ function ScalarField({
   const messages = issues.get(path) ?? [];
   const error = errors.get(path);
   const lines = extraction ? citedLines(extraction.fields, path) : [];
-  const flagged = messages.length > 0;
+  const severity = worstSeverity(messages);
 
   return (
     <div
+      id={fieldElementId(field.name)}
       className={`rounded-lg border px-2.5 py-2 ${
-        flagged ? "border-accent bg-accent-soft/50" : "border-transparent"
+        severity ? ISSUE_TONES[severity].box : "border-transparent"
       }`}
     >
       <label className="flex items-center gap-3 text-sm">
@@ -552,13 +681,35 @@ function ScalarField({
         </button>
       </label>
       {error && <p className="mt-1 ml-35 text-xs text-red-700">{error}</p>}
-      {messages.map((message) => (
-        <p key={message} className="mt-1 ml-35 text-xs text-accent-ink">
-          {message}
-        </p>
-      ))}
+      <IssueMessages issues={messages} className="ml-35" />
+      {edited.has(field.name) && !error && <EditedNote className="ml-35" />}
     </div>
   );
+}
+
+/** Same colors as the check banners at the top of the card. */
+const ISSUE_TONES: Record<Severity, { box: string; cell: string; text: string }> = {
+  error: {
+    box: "border-red-300 bg-red-100/50",
+    cell: "border-red-300 bg-red-100/40",
+    text: "text-red-800",
+  },
+  warning: {
+    box: "border-accent bg-accent-soft/50",
+    cell: "border-accent bg-accent-soft/40",
+    text: "text-accent-ink",
+  },
+};
+
+function IssueMessages({ issues, className = "" }: { issues: FieldIssue[]; className?: string }) {
+  return issues.map((issue) => (
+    <p
+      key={issue.detail}
+      className={`mt-1 text-xs ${ISSUE_TONES[issue.severity].text} ${className}`}
+    >
+      {issue.detail}
+    </p>
+  ));
 }
 
 const ITEM_COLUMN: Record<"text" | "number" | "date", string> = {
@@ -573,6 +724,7 @@ function ItemsField({
   onChange,
   extraction,
   issues,
+  edited,
   errors,
   onSelect,
   disabled,
@@ -585,11 +737,13 @@ function ItemsField({
   const messages = [...issues.entries()]
     .filter(([path]) => path === field.name || path.startsWith(`${field.name}[`))
     .flatMap(([, list]) => list);
+  const severity = worstSeverity(messages);
 
   return (
     <div
+      id={fieldElementId(field.name)}
       className={`rounded-lg border px-2.5 py-2 ${
-        messages.length > 0 ? "border-accent bg-accent-soft/50" : "border-transparent"
+        severity ? ISSUE_TONES[severity].box : "border-transparent"
       }`}
     >
       <div className="mb-[13px] text-sm font-medium">{field.label}</div>
@@ -625,16 +779,22 @@ function ItemsField({
                 {field.itemFields.map((item) => {
                   const path = cellPath(field.name, index, item.name);
                   const cellMessages = issues.get(path) ?? [];
+                  const cellSeverity = worstSeverity(cellMessages);
                   const error = errors.get(path);
                   return (
                     <input
                       key={item.name}
+                      id={fieldElementId(path)}
                       aria-label={`${field.label} ${String(index + 1)} ${item.label}`}
                       type={item.kind === "date" ? "date" : "text"}
                       inputMode={item.kind === "number" ? "decimal" : undefined}
                       value={row[item.name] ?? ""}
                       disabled={disabled}
-                      title={[...cellMessages, error ?? ""].filter(Boolean).join("\n") || undefined}
+                      title={
+                        [...cellMessages.map((issue) => issue.detail), error ?? ""]
+                          .filter(Boolean)
+                          .join("\n") || undefined
+                      }
                       onFocus={() => {
                         onSelect(path);
                       }}
@@ -646,8 +806,8 @@ function ItemsField({
                       } ${
                         error
                           ? "border-red-400"
-                          : cellMessages.length > 0
-                            ? "border-accent bg-accent-soft/40"
+                          : cellSeverity
+                            ? ISSUE_TONES[cellSeverity].cell
                             : "border-line-strong"
                       }`}
                     />
@@ -667,11 +827,18 @@ function ItemsField({
           })}
         </div>
       )}
-      {messages.map((message) => (
-        <p key={message} className="mt-1 text-xs text-accent-ink">
-          {message}
-        </p>
-      ))}
+      <IssueMessages issues={messages} />
+      {edited.has(field.name) && <EditedNote />}
     </div>
+  );
+}
+
+/** Tells the reviewer this value is theirs, not the AI's. */
+function EditedNote({ className = "" }: { className?: string }) {
+  return (
+    <p className={`mt-1 flex items-center gap-1 text-xs text-muted ${className}`}>
+      <PencilLine className="h-3 w-3" />
+      Edited by you
+    </p>
   );
 }

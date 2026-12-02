@@ -40,7 +40,8 @@ export function ConfidenceInfo() {
         role="tooltip"
         className={`pointer-events-none absolute top-full right-0 z-10 mt-2 w-72 rounded-lg border border-accent bg-accent-soft px-3 py-2 text-left text-xs leading-snug font-normal tracking-normal whitespace-normal text-accent-ink shadow-md transition-opacity group-hover:opacity-100 ${open ? "opacity-100" : "opacity-0"}`}
       >
-        How safe it is to approve without review. It starts at 100%, then goes down:
+        How safe it is to approve this document without reviewing it yourself. It starts at 100%,
+        then goes down:
         {/* Spans, not a list: the tooltip sits inside a <span>, which can't hold a <ul>. */}
         <span className="mt-2 flex flex-col gap-1.5">
           {PENALTIES.map(([amount, reason]) => (

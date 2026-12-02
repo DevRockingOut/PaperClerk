@@ -4,10 +4,14 @@ import {
   changedFields,
   checkField,
   citedLines,
+  editedFields,
   fieldIssues,
   parseFormValues,
   plainValues,
   toFormValues,
+  withoutEdited,
+  worstSeverity,
+  type FieldIssue,
 } from "../src/lib/review-form";
 
 const FIELDS: FieldSpec[] = [
@@ -90,7 +94,10 @@ describe("fieldIssues", () => {
       FIELDS,
     );
     expect([...issues.keys()].sort()).toEqual(["lineItems[0].amount", "total"]);
-    expect(issues.get("total")).toEqual(["off by 1.00"]);
+    expect(issues.get("total")).toEqual([{ detail: "off by 1.00", severity: "error" }]);
+    expect(issues.get("lineItems[0].amount")).toEqual([
+      { detail: "100 not on line 8", severity: "warning" },
+    ]);
   });
 
   it("is empty without an extraction", () => {
@@ -155,5 +162,48 @@ describe("form values", () => {
   it("sends every field when the extraction has none", () => {
     const { values } = parseFormValues(FIELDS, toFormValues(FIELDS, {}));
     expect(Object.keys(changedFields({}, values))).toEqual(FIELDS.map((f) => f.name));
+  });
+});
+
+describe("edited fields", () => {
+  const extracted = plainValues(EXTRACTED);
+
+  it("marks a filled-in missing value as edited, so its old warning is dropped", () => {
+    const form = toFormValues(FIELDS, extracted);
+    form.poNumber = "PO-123";
+    const { values } = parseFormValues(FIELDS, form);
+    const edited = editedFields(extracted, values);
+    expect([...edited]).toEqual(["poNumber"]);
+
+    const issues = new Map<string, FieldIssue[]>([
+      ["poNumber", [{ detail: "poNumber is usually present but is missing", severity: "warning" }]],
+      ["total", [{ detail: "off by 1.00", severity: "error" }]],
+    ]);
+    expect([...withoutEdited(issues, edited).keys()]).toEqual(["total"]);
+  });
+
+  it("drops cell problems when their line items were edited", () => {
+    const issues = new Map<string, FieldIssue[]>([
+      ["lineItems[0].amount", [{ detail: "100 not on line 8", severity: "warning" }]],
+    ]);
+    expect(withoutEdited(issues, new Set(["lineItems"])).size).toBe(0);
+  });
+
+  it("doesn't mark untouched blank fields as edited when the extraction lacks them", () => {
+    const { values } = parseFormValues(FIELDS, toFormValues(FIELDS, {}));
+    expect(editedFields({}, values).size).toBe(0);
+  });
+});
+
+describe("worstSeverity", () => {
+  it("highlights a field red when any of its issues is an error", () => {
+    expect(
+      worstSeverity([
+        { detail: "not on line 21", severity: "warning" },
+        { detail: "sum is off", severity: "error" },
+      ]),
+    ).toBe("error");
+    expect(worstSeverity([{ detail: "not on line 21", severity: "warning" }])).toBe("warning");
+    expect(worstSeverity([])).toBeNull();
   });
 });

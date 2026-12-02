@@ -52,10 +52,14 @@ export function InboxPage() {
           </span>
         }
         subtitle={
+          // One sentence per line; text-balance evens out the wrap on narrow screens.
           <>
-            Upload a business document and let AI extract the data.
-            <br />
-            Review and fix any issues, then download it as a CSV.
+            <span className="block text-balance">
+              Upload a business document and let AI extract the data.
+            </span>
+            <span className="block text-balance">
+              Review and fix any issues, then download approved documents as a CSV.
+            </span>
           </>
         }
         actions={<HowItWorks />}

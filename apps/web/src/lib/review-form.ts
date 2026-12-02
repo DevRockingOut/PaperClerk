@@ -1,7 +1,7 @@
 // Pure helpers behind the Review page: which fields are flagged, which lines a
 // field cites, and turning form inputs back into API values. They only reshape
 // what the API returns; every real check runs again on the server.
-import type { Extraction, ExtractedFields, FieldSpec } from "../api/types";
+import type { Extraction, ExtractedFields, FieldSpec, Severity } from "../api/types";
 
 /**
  * A scalar field ("total"), a line-item cell ("lineItems[2].amount"), as
@@ -24,25 +24,55 @@ export function checkField(checkId: string, fieldNames: ReadonlySet<string>): st
   return name !== undefined && fieldNames.has(name) ? name : null;
 }
 
+/** A problem shown on a field, colored like the check banner of the same severity. */
+export interface FieldIssue {
+  detail: string;
+  severity: Severity;
+}
+
 /** Problems per field path: citation issues and failed checks. A path with problems is flagged. */
 export function fieldIssues(
   extraction: Extraction | null,
   fields: readonly FieldSpec[],
-): Map<FieldPath, string[]> {
-  const issues = new Map<FieldPath, string[]>();
+): Map<FieldPath, FieldIssue[]> {
+  const issues = new Map<FieldPath, FieldIssue[]>();
   if (!extraction) return issues;
-  const add = (path: FieldPath, message: string) => {
-    issues.set(path, [...(issues.get(path) ?? []), message]);
+  const add = (path: FieldPath, detail: string, severity: Severity) => {
+    issues.set(path, [...(issues.get(path) ?? []), { detail, severity }]);
   };
-  for (const issue of extraction.citationIssues) add(issue.field, issue.detail);
+  // An unverified value is a reason to look, not proof it's wrong: a warning.
+  for (const issue of extraction.citationIssues) add(issue.field, issue.detail, "warning");
   const fieldNames = new Set(fields.map((field) => field.name));
   for (const check of extraction.checks) {
     if (check.pass) continue;
     const field = checkField(check.id, fieldNames);
     // The detail alone: rule ids are for developers, not reviewers.
-    if (field !== null) add(field, check.detail);
+    if (field !== null) add(field, check.detail, check.severity);
   }
   return issues;
+}
+
+/** The severity a field is highlighted with: error wins over warning; null when it has no issues. */
+export function worstSeverity(issues: readonly FieldIssue[]): Severity | null {
+  if (issues.length === 0) return null;
+  return issues.some((issue) => issue.severity === "error") ? "error" : "warning";
+}
+
+/** The top-level field a path belongs to: "lineItems[2].amount" → "lineItems". */
+export function pathField(path: FieldPath): string {
+  return path.split(/[[.]/)[0] ?? path;
+}
+
+/**
+ * Drops the problems of fields the reviewer edited: they describe the
+ * extracted value, not the one now in the form, so showing them next to the
+ * new value reads as if the new value were wrong.
+ */
+export function withoutEdited(
+  issues: ReadonlyMap<FieldPath, FieldIssue[]>,
+  edited: ReadonlySet<string>,
+): Map<FieldPath, FieldIssue[]> {
+  return new Map([...issues].filter(([path]) => !edited.has(pathField(path))));
 }
 
 /** The lines a field or cell cites; [] when nothing was extracted for it. */
@@ -166,6 +196,27 @@ function sameValue(a: unknown, b: unknown): boolean {
     return [...keys].every((key) => sameValue(a[key] ?? null, b[key] ?? null));
   }
   return a === b;
+}
+
+/**
+ * Fields whose form value differs from the extracted one. Unlike
+ * `changedFields`, a field the extraction lacks counts as edited only once it
+ * holds a value, so an untouched blank field isn't marked as edited.
+ */
+export function editedFields(
+  extracted: Record<string, unknown>,
+  values: Record<string, unknown>,
+): Set<string> {
+  return new Set(
+    Object.keys(values).filter(
+      (name) => !sameValue(blankAsNull(extracted[name]), blankAsNull(values[name])),
+    ),
+  );
+}
+
+/** A missing value, null and no line items all mean "nothing there". */
+function blankAsNull(value: unknown): unknown {
+  return value === undefined || (Array.isArray(value) && value.length === 0) ? null : value;
 }
 
 /**

@@ -38,7 +38,7 @@ export const STATUS_TONES: Record<
     track: "stroke-red-100",
   },
   approved: {
-    label: "Approved",
+    label: "Approved by you",
     badge: "bg-emerald-100 text-emerald-800",
     text: "text-emerald-800",
     stroke: "stroke-emerald-800",

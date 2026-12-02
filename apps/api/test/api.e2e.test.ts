@@ -156,6 +156,25 @@ describe("GET /documents", () => {
   });
 });
 
+describe("GET /documents/:id/file", () => {
+  it("returns the original upload for the browser to show", async () => {
+    const filename = "reçu-sans-réponse.txt";
+    const { document } = await uploadAndProcess(filename);
+    const response = await http().get(`/documents/${document.id}/file`).expect(200);
+    expect(response.headers["content-type"]).toBe("text/plain; charset=utf-8");
+    expect(response.headers["content-disposition"]).toBe(
+      `inline; filename*=UTF-8''${encodeURIComponent(filename)}`,
+    );
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
+    expect(response.text).toBe(await readFile(join(FIXTURES, filename), "utf8"));
+  });
+
+  it("answers an unknown id with the error shape", async () => {
+    const response = await http().get("/documents/does-not-exist/file").expect(404);
+    expect(errorCode(response)).toBe("NOT_FOUND");
+  });
+});
+
 describe("POST /documents/:id/review", () => {
   it("approves with corrections merged over the extraction, and only once", async () => {
     const { document } = await uploadAndProcess("invoice-old.txt");
